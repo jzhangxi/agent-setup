@@ -4,6 +4,20 @@
 
 Context7 incluye herramientas MCP para recuperar documentación y una skill que puede consultarla cuando la tarea lo requiera.
 
+### Claude Code
+
+Dentro de **Claude Code**, instala y recarga el plugin.
+
+```text
+/plugin marketplace add upstash/context7
+/plugin install context7@context7-marketplace
+/reload-plugins
+```
+
+Abre `/mcp` y completa la autenticación si Context7 la solicita. Sigue la [prueba de Context7](#verificar-context7).
+
+### Codex
+
 En **PowerShell normal**, con tu cuenta habitual, ejecuta estos comandos de Codex CLI para instalar el plugin por usuario.
 
 ```powershell
@@ -15,7 +29,7 @@ Cuando se abra el navegador, completa el inicio de sesión en Context7. Después
 
 ### Verificar Context7
 
-La prueba de integración y versión descrita aquí queda pendiente en Codex Desktop.
+La prueba de integración y versión descrita aquí queda pendiente en Claude Code y Codex Desktop.
 
 Después de instalar Context7, abre un chat nuevo en un proyecto Angular cuyo `package.json` declare `@angular/core`. Envía esta petición.
 
@@ -26,4 +40,5 @@ Después de instalar Context7, abre un chat nuevo en un proyecto Angular cuyo `p
 
 ## Fuentes oficiales
 
+- [Instalación de Context7 en Claude Code](https://github.com/upstash/context7/blob/master/docs/clients/claude-code.mdx)
 - [Instalación de Context7 en Codex](https://github.com/upstash/context7/blob/master/docs/clients/codex.mdx)

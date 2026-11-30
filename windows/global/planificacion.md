@@ -2,16 +2,31 @@
 
 ## Superpowers
 
-Superpowers aporta skills para diseñar, planificar, implementar y verificar cambios. Elige una de estas dos vías de instalación para tu usuario de Codex.
+Superpowers aporta skills para diseñar, planificar, implementar y verificar cambios.
+
+### Claude Code
+
+Dentro de **Claude Code**, instala el plugin desde el catálogo oficial.
+
+```text
+/plugin install superpowers@claude-plugins-official
+/reload-plugins
+```
+
+Comprueba que aparece en `/plugin` y sigue la [prueba de Superpowers](#verificar-superpowers).
+
+### Codex
+
+Elige una de estas dos vías de instalación para tu usuario de Codex.
 
 - **App de Codex para Windows**. Abre **Plugins**, busca **Superpowers** y pulsa **+**.
 - **Codex CLI**. Ejecuta `codex` en PowerShell. Dentro de la sesión de Codex, escribe `/plugins`, busca **Superpowers** y elige **Install Plugin**.
 
-Con una vía basta. Después, abre un chat nuevo en Codex Desktop y sigue las [pruebas de Superpowers](#verificar-superpowers).
+Con una vía basta. Comprueba que aparece en **Plugins** y sigue la [prueba de Superpowers](#verificar-superpowers).
 
 ### Verificar Superpowers
 
-La confirmación en Codex Desktop queda pendiente. Realiza las comprobaciones por separado.
+La prueba interactiva queda pendiente en Claude Code y en Codex Desktop. Realiza las comprobaciones por separado en cada cliente.
 
 #### Activación automática
 
@@ -32,7 +47,7 @@ Si la activación automática queda sin confirmar, abre otro chat en `codex-setu
 Instala estas skills desde **PowerShell normal**, con tu cuenta habitual. Los comandos se aplican al usuario de Codex.
 
 ```powershell
-npx skills@latest add mattpocock/skills --skill grill-me grilling -a codex -g
+npx.cmd skills@latest add mattpocock/skills --skill grill-me grilling -a codex claude-code -g
 ```
 
 Comprueba ambas skills en el [listado de usuario](general.md#comprobar-las-skills-instaladas).
@@ -40,4 +55,5 @@ Comprueba ambas skills en el [listado de usuario](general.md#comprobar-las-skill
 ## Fuentes oficiales
 
 - [Repositorio de skills de Matt Pocock](https://github.com/mattpocock/skills)
+- [Superpowers en Claude Code](https://github.com/obra/superpowers#claude-code)
 - [Superpowers en el catálogo de plugins de Codex](https://github.com/openai/plugins/blob/main/plugins/superpowers/README.md)

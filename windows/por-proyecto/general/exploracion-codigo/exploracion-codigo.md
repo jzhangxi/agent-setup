@@ -11,7 +11,7 @@ Abre **PowerShell normal**. Necesitas Git y Node.js **22.18 o posterior de la ra
 ```powershell
 node --version
 git --version
-npm install -g gitnexus
+npm.cmd install -g gitnexus
 gitnexus --version
 ```
 
@@ -35,7 +35,22 @@ gitnexus impact NombreDeFuncion --direction upstream
 
 Contrasta al menos un llamador con el código. Si hay varios símbolos con el mismo nombre, añade `--file` con la ruta del archivo. Cuando cambie el código, vuelve a ejecutar `gitnexus analyze --index-only` para actualizar el índice. Si falla la búsqueda de texto completo en Windows, consulta los requisitos de Visual C++ y OpenSSL en la [guía de diagnóstico de GitNexus](https://github.com/abhigyanpatwari/GitNexus/blob/main/gitnexus/README.md#windows-full-text-search-unavailable).
 
-## Conectar GitNexus a Codex
+## Conectar GitNexus al cliente
+
+Registra el MCP en cada cliente que uses. Ambos pueden consultar el mismo índice si abren el mismo checkout y usan el mismo directorio de datos de GitNexus.
+
+### Conectar GitNexus a Claude Code
+
+En **PowerShell normal**, registra el servidor por usuario. `cmd.exe` ejecuta el `gitnexus.cmd` de la instalación compartida de npm.
+
+```powershell
+claude mcp add --scope user gitnexus -- cmd.exe /c gitnexus.cmd mcp
+claude mcp list
+```
+
+Abre el repositorio indexado en Claude Code y comprueba que GitNexus esté conectado en `/mcp`. Pide que identifique quién llama a la misma función que probaste en PowerShell. La comprobación en una sesión de Claude Code en Windows queda pendiente.
+
+### Conectar GitNexus a Codex
 
 Desde **PowerShell normal**, registra el servidor MCP por usuario. En Windows, `cmd.exe` ejecuta el archivo `gitnexus.cmd` de la instalación global de npm.
 

@@ -1,31 +1,52 @@
-# Configuración general de Codex Desktop en Windows
+# Configuración general en Windows
 
 ## Requisitos comunes
 
-[Clona el repositorio](../../README.md#clonar-el-repositorio) desde PowerShell con Git instalado. Comprueba que tienes Codex Desktop para Windows y Node.js con `npx`. Ten Codex CLI disponible para las guías que usan el comando `codex`.
+[Clona el repositorio](../../README.md#clonar-el-repositorio) desde **PowerShell normal**. Instala [Git para Windows](https://git-scm.com/install/windows) y [Node.js](https://nodejs.org/en/download) una vez y comprueba que están disponibles en PowerShell.
 
-## Integra las instrucciones globales en la app de Codex para Windows
+```powershell
+git --version
+node --version
+npx.cmd --version
+```
 
-Abre **Personalization → Codex instructions**. Añade el contenido de [AGENTS.global.md](../../AGENTS.global.md) a las instrucciones globales del usuario y conserva el texto que ya exista.
+## Claude Code
+
+En **PowerShell normal**, instala Claude Code con WinGet y abre una terminal nueva para comprobar la versión. [Instalación oficial de Claude Code](https://code.claude.com/docs/en/overview).
+
+```powershell
+winget install Anthropic.ClaudeCode
+claude --version
+```
+
+Añade el contenido de [AGENTS.global.md](../../AGENTS.global.md) a `~/.claude/CLAUDE.md` junto a tus instrucciones existentes. Los ajustes y hooks de usuario se gestionan en `~/.claude/settings.json`. [Instrucciones y ajustes de Claude Code](https://code.claude.com/docs/en/memory).
+
+## Codex
+
+Instala [Codex Desktop para Windows](https://learn.chatgpt.com/docs/app/windows). Para las guías con comandos `codex`, comprueba `codex --version` en PowerShell normal. Si no lo reconoce, [instala Codex CLI](https://learn.chatgpt.com/docs/codex/cli).
+
+En Desktop, abre **Personalization → Codex instructions** y añade el contenido de [AGENTS.global.md](../../AGENTS.global.md) a las instrucciones existentes. El archivo de instrucciones de usuario de Codex es `~/.codex/AGENTS.md` de forma predeterminada. [Instrucciones de Codex](https://learn.chatgpt.com/docs/agent-configuration/agents-md).
 
 ## Buscar otras skills
 
 `find-skills` ayuda a localizar skills para una tarea. Si el instalador la ofrece al instalar `grill-me`, acepta la oferta. Si todavía no está instalada y el aviso no aparece, usa el comando directo.
 
 ```powershell
-npx skills@latest add vercel-labs/skills --skill find-skills -a codex -g
+npx.cmd skills@latest add vercel-labs/skills --skill find-skills -a codex claude-code -g
 ```
 
 ## Comprobar las skills instaladas
 
-En **PowerShell normal**, ejecuta el listado de usuario para ver las skills globales con sus orígenes. Ejecuta el listado del repositorio desde su raíz.
+En **PowerShell normal**, ejecuta los comandos sin `-g` desde la raíz del proyecto. La CLI lista las skills de los directorios de cada agente.
 
 ```powershell
-npx skills@latest list -a codex     # Repositorio actual
-npx skills@latest list -g -a codex
+npx.cmd skills@latest list -a claude-code
+npx.cmd skills@latest list -g -a claude-code
+npx.cmd skills@latest list -a codex
+npx.cmd skills@latest list -g -a codex
 ```
 
-Para comprobar qué skills están disponibles, incluidas las de plugins, abre el proyecto en Codex Desktop y escribe `$` en un chat nuevo. Si una skill aparece tanto en el listado de usuario como en el del repositorio, hay copias en ambos ámbitos.
+Para comprobar qué skills están disponibles, incluidas las de plugins, abre el proyecto y busca la skill con `/` en Claude Code o con `$` en Codex Desktop. En el repositorio, comprueba `.claude/skills/<nombre>/SKILL.md` para Claude Code y `.agents/skills/<nombre>/SKILL.md` para Codex.
 
 **Prueba anterior en VS Code.** El listado inicial mostró `grill-me`, `grilling` y `find-skills` con sus orígenes. Allí funcionó `$grill-me`. De `find-skills` solo comprobamos su presencia en el listado.
 

@@ -2,7 +2,7 @@
 
 ## ccusage
 
-ccusage mide el consumo histórico de tokens de Codex a partir de los registros locales de sesión. Puedes usar el informe diario como referencia antes de aplicar optimizaciones. Los costes que muestra son estimaciones.
+ccusage mide el consumo histórico de tokens de Claude Code y Codex a partir de los registros locales de cada cliente. Puedes usar el informe diario como referencia antes de aplicar optimizaciones. Los costes que muestra son estimaciones.
 
 En **PowerShell normal**, instala la CLI para tu usuario.
 
@@ -10,7 +10,18 @@ En **PowerShell normal**, instala la CLI para tu usuario.
 npm.cmd install -g ccusage
 ```
 
-Ejecuta los informes de Codex por día, mes o sesión.
+### Informes de Claude Code
+
+En **PowerShell normal**, consulta los registros de Claude Code.
+
+```powershell
+ccusage claude daily
+ccusage claude monthly
+```
+
+### Informes de Codex
+
+En **PowerShell normal**, consulta los registros de Codex por día, mes o sesión.
 
 ```powershell
 ccusage codex daily
@@ -18,7 +29,7 @@ ccusage codex monthly
 ccusage codex session
 ```
 
-La CLI busca los registros en `CODEX_HOME` o en `~/.codex` si la variable está sin definir. Generar un informe no requiere MCP, hooks, skills ni llamadas de inferencia.
+La CLI usa las rutas de registros de cada cliente. Generar un informe no requiere MCP, hooks, skills ni llamadas de inferencia. [Ubicación de los registros e informes](https://ccusage.com/guide/getting-started).
 
 ## RTK
 
@@ -26,10 +37,10 @@ RTK reduce la salida de comandos de terminal que llega al contexto. El instalado
 
 ### Instala RTK en PowerShell como administrador
 
-Abre **PowerShell como administrador**, sitúate en la raíz del repositorio clonado y ejecuta el [instalador de RTK](../install-rtk.ps1).
+Abre **PowerShell como administrador**, sitúate en la raíz del repositorio clonado y ejecuta el [instalador compartido de RTK](install-rtk.ps1).
 
 ```powershell
-.\windows\install-rtk.ps1
+.\windows\global\install-rtk.ps1
 ```
 
 El script descarga el ZIP oficial, comprueba la versión del ejecutable extraído, lo copia a `C:\Program Files\RTK\` y añade esa carpeta al `Path` del sistema si hace falta.
@@ -38,12 +49,22 @@ Si ya existe `rtk.exe` en el destino, el script se detiene. Para reemplazar esa 
 
 **Lo que observamos.** La primera ejecución sin permisos de administrador falló al crear la carpeta de RTK.
 
-### Registra el hook en PowerShell normal
+### Hook de Claude Code
 
-Vuelve a **PowerShell normal** con tu cuenta habitual. Comprueba la versión por ruta absoluta y registra el hook global de Codex para esa cuenta.
+Con RTK v0.37.2 o posterior, abre **PowerShell normal** y registra el hook de Claude Code. Confirma el cambio en sus ajustes si el instalador lo pide.
 
 ```powershell
 & 'C:\Program Files\RTK\rtk.exe' --version
+& 'C:\Program Files\RTK\rtk.exe' init -g
+```
+
+Abre una sesión nueva de Claude Code en un repositorio Git. Pide que ejecute `git status --short --branch` y comprueba la reescritura en la actividad y el resultado. Puedes consultar `rtk gain` en PowerShell para ver si registró la ejecución. Esta prueba con Claude Code en Windows queda pendiente.
+
+### Hook de Codex
+
+En **PowerShell normal**, registra el hook global de Codex.
+
+```powershell
 & 'C:\Program Files\RTK\rtk.exe' init -g --codex
 ```
 
@@ -97,7 +118,7 @@ Si quieres consultar estadísticas, ejecuta `rtk gain` en PowerShell normal. Es 
 
 Context Mode es opcional. Permite indexar salidas grandes de herramientas y recuperar solo los fragmentos necesarios para la tarea.
 
-### Requisitos y cambio de Node con NVM para Windows
+### Requisitos compartidos
 
 Context Mode v2 requiere Node.js 24.15.0 o posterior. En Windows, sus herramientas de shell también requieren Git for Windows.
 
@@ -110,26 +131,35 @@ nvm install 24.15.0
 nvm use 24.15.0
 node --version
 git --version
-codex --version
 ```
 
-Si `codex --version` falla después de cambiar de Node, reinstala en **PowerShell normal** la versión de Codex CLI que teníamos en el inventario y compruébala.
+Instala una vez la CLI de diagnóstico en **PowerShell normal**.
 
 ```powershell
-npm install -g @openai/codex@0.172.0
-codex --version
+npm.cmd install -g context-mode
 ```
 
-Node.js 22.14.0 sigue disponible con `nvm use 22.14.0`. Si vas a usar Context Mode, asegúrate de que el proceso de Codex encuentre Node.js 24.15.0 o posterior.
+Node.js 22.14.0 sigue disponible con `nvm use 22.14.0` si ya estaba instalado. El cliente que ejecute Context Mode debe encontrar Node.js 24.15.0 o posterior.
 
-### Instalación y confianza de los hooks
+### Context Mode en Claude Code
 
-Ejecuta estos comandos en **PowerShell normal**.
+En **PowerShell normal**, instala el plugin y ejecuta el diagnóstico.
+
+```powershell
+claude plugin marketplace add mksglu/context-mode
+claude plugin install context-mode@context-mode
+context-mode doctor
+```
+
+Abre Claude Code, comprueba el plugin en `/plugin` y sigue la [prueba de Context Mode](#verificar-context-mode). La prueba de hooks en una sesión de Claude Code en Windows queda pendiente.
+
+### Context Mode en Codex
+
+En **PowerShell normal**, comprueba `codex --version`. Si ya tenías Codex CLI en otra versión de Node, consulta la [instalación de Codex CLI](general.md#codex) para recuperarlo. Instala el plugin y registra la confianza de sus hooks.
 
 ```powershell
 codex plugin marketplace add mksglu/context-mode
 codex plugin add context-mode@context-mode
-npm install -g context-mode
 context-mode setup --agents codex
 context-mode doctor
 ```
@@ -140,7 +170,7 @@ Reinicia Codex Desktop. Abre un chat nuevo y sigue la [prueba de Context Mode](#
 
 ### Verificar Context Mode
 
-Después de instalar Context Mode, abre un chat nuevo en Codex Desktop y envía esta petición. La prueba usa un log simulado.
+Después de instalar Context Mode, abre una sesión nueva en el cliente que quieras comprobar y envía esta petición. La prueba usa un log simulado.
 
 > Usa `ctx_execute` con JavaScript para generar en memoria un log simulado de 10.000 líneas de compilación. Inserta `ERROR TS2322: Type 'string' is not assignable to type 'number'` en la línea 7000. Emite el log como salida de `ctx_execute` para localizar el primer error de compilación. Muéstrame el error y una línea antes y después. Luego llama a `ctx_stats` y muestra el informe. No crees archivos.
 
@@ -150,9 +180,9 @@ Después de instalar Context Mode, abre un chat nuevo en Codex Desktop y envía 
 - La sesión completa, con 10 llamadas, produjo 363.194 bytes. Llegaron al modelo 13.385 bytes y quedaron fuera 349.809 bytes (96,3 %).
 - El informe registró 1 fuente indexada, 88 fragmentos y 2 búsquedas.
 
-El 96,3 % se refiere a los bytes de esta sesión con un log simulado. Cualquier equivalencia en tokens es una estimación del plugin. Puedes consultar el informe con `$ctx-stats` en el mismo chat.
+El 96,3 % se refiere a los bytes de esa sesión con un log simulado. Cualquier equivalencia en tokens es una estimación del plugin. También puedes pedir que el cliente ejecute `ctx_stats` en la misma sesión.
 
-Si al terminar la instalación aparece `hook-seen: not seen yet`, haz una llamada real desde Codex y vuelve a comprobar ese indicador.
+Si al terminar la instalación aparece `hook-seen: not seen yet`, haz una llamada a Context Mode desde el cliente que estés comprobando y vuelve a consultar ese indicador.
 
 #### Convivencia con RTK
 
@@ -162,11 +192,29 @@ Pide al agente que ejecute `git status --short --branch` en un repositorio Git. 
 
 ## Caveman
 
-Caveman ofrece una skill para obtener respuestas más breves. En **PowerShell normal**, ejecuta este comando para instalar las skills y el hook `SessionStart` para tu usuario de Codex.
+Caveman ofrece una skill para obtener respuestas más breves.
+
+### Caveman en Claude Code
+
+Dentro de **Claude Code**, instala el plugin y recárgalo.
+
+```text
+/plugin marketplace add JuliusBrussee/caveman
+/plugin install caveman@caveman
+/reload-plugins
+```
+
+Comprueba el plugin en `/plugin`. Abre una sesión nueva y comprueba la activación del modo configurado. La comprobación en Claude Code para Windows queda pendiente.
+
+### Caveman en Codex
+
+En **PowerShell normal**, instala las skills y el hook `SessionStart` de Codex.
 
 ```powershell
 npx -y github:JuliusBrussee/caveman -- --only codex
 ```
+
+Si usas npm 12 o posterior y el comando devuelve `EALLOWGIT`, usa `npx.cmd --allow-git=root -y github:JuliusBrussee/caveman -- --only codex`. [Compatibilidad del instalador con npm](https://github.com/JuliusBrussee/caveman/blob/main/INSTALL.md#commands-by-agent).
 
 El instalador añade las skills para tu usuario y registra el hook `SessionStart` en `$CODEX_HOME/hooks.json` (`~/.codex/hooks.json` por defecto). En Windows, el hook resuelve `node` desde el `Path` de Codex.
 
@@ -180,5 +228,6 @@ Abre **Codex CLI**, ejecuta `/hooks` y revisa y autoriza el hook `SessionStart` 
 - [Última versión estable de RTK](https://github.com/rtk-ai/rtk/releases/latest)
 - [Agentes compatibles con RTK](https://github.com/rtk-ai/rtk/blob/develop/docs/guide/getting-started/supported-agents.md)
 - [Requisitos e instalación de Context Mode v2](https://github.com/mksglu/context-mode/blob/main/docs/install/README.md)
+- [Instalación de Context Mode en Claude Code](https://github.com/mksglu/context-mode/blob/main/docs/install/claude-code.md)
 - [Instalación y confianza de los hooks de Context Mode en Codex](https://github.com/mksglu/context-mode/blob/main/docs/install/codex.md)
 - [Revisión y autorización de hooks en Codex CLI](https://learn.chatgpt.com/docs/hooks)

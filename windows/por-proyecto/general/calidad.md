@@ -7,7 +7,7 @@ Instala las skills que necesites desde **PowerShell normal** en la raíz del rep
 `code-review-and-quality` revisa la corrección, legibilidad, arquitectura, seguridad y rendimiento de un cambio antes de integrarlo.
 
 ```powershell
-npx skills@latest add addyosmani/agent-skills --skill=code-review-and-quality -a codex
+npx.cmd skills@latest add addyosmani/agent-skills --skill=code-review-and-quality -a codex claude-code --copy
 ```
 
 ## Diagnosticar fallos
@@ -15,7 +15,7 @@ npx skills@latest add addyosmani/agent-skills --skill=code-review-and-quality -a
 `diagnosing-bugs` guía la reproducción de fallos y regresiones, la búsqueda de su causa y la comprobación de la corrección.
 
 ```powershell
-npx skills@latest add mattpocock/skills --skill diagnosing-bugs -a codex
+npx.cmd skills@latest add mattpocock/skills --skill diagnosing-bugs -a codex claude-code --copy
 ```
 
 ## Mantener los cambios de código sencillos
@@ -23,10 +23,10 @@ npx skills@latest add mattpocock/skills --skill diagnosing-bugs -a codex
 `ponytail` busca el cambio más pequeño que resuelva por completo la tarea y evita añadir código o abstracciones innecesarias.
 
 ```powershell
-npx skills@latest add DietrichGebert/ponytail --skill=ponytail -a codex
+npx.cmd skills@latest add DietrichGebert/ponytail --skill=ponytail -a codex claude-code --copy
 ```
 
-Comprueba las skills en el [listado del repositorio](../../global/general.md#comprobar-las-skills-instaladas) y en el selector de un chat del proyecto en Codex Desktop.
+Comprueba las skills en el [listado del repositorio y en cada cliente](../../global/general.md#comprobar-las-skills-instaladas).
 
 ## Fuentes oficiales
 

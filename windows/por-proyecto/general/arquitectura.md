@@ -8,7 +8,7 @@ Ejecuta los comandos en **PowerShell normal** desde la raíz del repositorio par
 - `domain-modeling` ayuda a definir los términos del dominio y mantener el glosario y los registros de decisiones de arquitectura.
 
 ```powershell
-npx skills@latest add mattpocock/skills --skill grill-with-docs domain-modeling -a codex
+npx.cmd skills@latest add mattpocock/skills --skill grill-with-docs domain-modeling -a codex claude-code --copy
 ```
 
 Si `grilling` aún no está disponible, sigue la [guía de planificación](../../global/planificacion.md#poner-a-prueba-planes-y-decisiones). Comprueba las skills en el [listado del repositorio](../../global/general.md#comprobar-las-skills-instaladas).
@@ -19,10 +19,10 @@ Si `grilling` aún no está disponible, sigue la [guía de planificación](../..
 - `codebase-design` ayuda a diseñar la interfaz de un módulo y a comparar alternativas. La revisión de arquitectura usa esta skill para evaluar sus propuestas.
 
 ```powershell
-npx skills@latest add mattpocock/skills --skill improve-codebase-architecture codebase-design -a codex
+npx.cmd skills@latest add mattpocock/skills --skill improve-codebase-architecture codebase-design -a codex claude-code --copy
 ```
 
-Comprueba ambas en el [listado del repositorio](../../global/general.md#comprobar-las-skills-instaladas). Abre el repositorio en Codex Desktop, inicia un chat nuevo y pide una revisión de un módulo concreto con `$improve-codebase-architecture`. Para una primera prueba, pide solo el informe. Si eliges una propuesta para discutirla, la skill puede actualizar `GLOSSARY.md` o plantear un registro de decisión.
+Comprueba ambas en el [listado del repositorio](../../global/general.md#comprobar-las-skills-instaladas). Para probar la revisión, pide un informe sobre un módulo con `/improve-codebase-architecture` en Claude Code o `$improve-codebase-architecture` en Codex Desktop. Si eliges una propuesta para discutirla, la skill puede actualizar `GLOSSARY.md` o plantear un registro de decisión.
 
 Puedes usar [GitNexus](exploracion-codigo/exploracion-codigo.md) para seguir las llamadas y dependencias del área que quieras revisar. Para configurar el gestor de tickets y la ubicación de los documentos del dominio, consulta la [configuración por repositorio de Matt Pocock](https://github.com/mattpocock/skills#2-run-setup-matt-pocock-skills).
 

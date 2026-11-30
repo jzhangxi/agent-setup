@@ -1,16 +1,18 @@
 # Angular en el CMS
 
+Para instalar de una vez las skills comunes, Angular y frontend, usa el [setup para Angular](../general/README.md#setup-para-angular-y-aspnet). Para instalar solo `angular-developer` en ambos agentes, sigue estos pasos.
+
 Abre **PowerShell normal** en la raíz del CMS. Instala la skill en el proyecto.
 
 ```powershell
-npx skills@latest add angular/skills --skill=angular-developer -a codex
+npx.cmd skills@latest add angular/skills --skill=angular-developer -a codex claude-code --copy
 ```
 
-Si el instalador ofrece varios métodos, elige **Copy** para compartir archivos normales en TFS.
+`--copy` instala archivos normales para compartirlos en TFS.
 
 ## Compartir en TFS
 
-- Incluye `.agents/skills/angular-developer/` completa, con `SKILL.md` y los archivos de apoyo. Comprueba que sean archivos reales y que la carpeta no sea un enlace a tu perfil.
+- Incluye `.claude/skills/angular-developer/` y `.agents/skills/angular-developer/` completas, con `SKILL.md` y los archivos de apoyo.
 - Incluye `skills-lock.json` si el instalador lo generó para el proyecto.
 - Añade `AGENTS.md` cuando estén listas las convenciones del CMS.
 - Añade `README.md` si documentas los pasos de instalación para tus compañeros.
@@ -19,6 +21,6 @@ Si por ahora solo has instalado la skill de Angular, sube su carpeta y `skills-l
 
 ## Verificar la skill de Angular
 
-Abre el CMS en Codex Desktop e inicia un chat nuevo. Comprueba que `angular-developer` aparece en el selector de skills. Para consultar la documentación de la versión de Angular del proyecto, usa la [prueba de Context7](../../global/documentacion-tecnica.md#verificar-context7).
+Abre el CMS y busca `angular-developer` con `/` en Claude Code y con `$` en Codex Desktop. Para consultar la documentación de la versión de Angular del proyecto, usa la [prueba de Context7](../../global/documentacion-tecnica.md#verificar-context7).
 
 [Fuente oficial de skills de Angular](https://github.com/angular/angular/blob/main/adev/src/content/ai/agent-skills.md)
