@@ -1,12 +1,32 @@
 # Ahorro de contexto y respuestas
 
+## ccusage
+
+ccusage mide el consumo histórico de tokens de Codex a partir de los registros locales de sesión. Puedes usar el informe diario como referencia antes de aplicar optimizaciones. Los costes que muestra son estimaciones.
+
+En **PowerShell normal**, instala la CLI para tu usuario.
+
+```powershell
+npm.cmd install -g ccusage
+```
+
+Ejecuta los informes de Codex por día, mes o sesión.
+
+```powershell
+ccusage codex daily
+ccusage codex monthly
+ccusage codex session
+```
+
+La CLI busca los registros en `CODEX_HOME` o en `~/.codex` si la variable está sin definir. Generar un informe no requiere MCP, hooks, skills ni llamadas de inferencia.
+
 ## RTK
 
 RTK reduce la salida de comandos de terminal que llega al contexto. El instalador usa el ZIP oficial para Windows x64.
 
 ### Instala RTK en PowerShell como administrador
 
-Abre **PowerShell como administrador**, sitúate en la raíz del repositorio clonado y ejecuta el [instalador de RTK](install-rtk.ps1).
+Abre **PowerShell como administrador**, sitúate en la raíz del repositorio clonado y ejecuta el [instalador de RTK](../install-rtk.ps1).
 
 ```powershell
 .\windows\install-rtk.ps1
@@ -27,15 +47,15 @@ Vuelve a **PowerShell normal** con tu cuenta habitual. Comprueba la versión por
 & 'C:\Program Files\RTK\rtk.exe' init -g --codex
 ```
 
-### Habilita y verifica el hook en VS Code
+### Habilita el hook para Codex Desktop
 
-1. Cierra todas las ventanas de VS Code y vuelve a abrirlo.
-2. Habilita el hook `PreToolUse` de RTK si está pendiente. En la interfaz de Codex que usamos apareció en **User config → All projects**.
-3. Abre un chat nuevo de Codex en un repositorio Git y sigue las [comprobaciones de RTK](#verificar-rtk-en-vs-code).
+1. Abre **Codex CLI**, ejecuta `/hooks` y revisa y autoriza el hook `PreToolUse` de RTK si está pendiente.
+2. Reinicia Codex Desktop, abre un proyecto que use Git e inicia un chat nuevo.
+3. Sigue las [comprobaciones de RTK](#verificar-rtk-en-codex-desktop).
 
-### Verificar RTK en VS Code
+### Verificar RTK en Codex Desktop
 
-Para verificar RTK en cada PC, sigue primero los pasos de instalación anteriores. Abre un chat nuevo de Codex en VS Code en un repositorio Git. Pídele al agente que ejecute cada comando **por separado**, en este orden.
+Pídele al agente que ejecute cada comando **por separado**, en este orden.
 
 #### 1. Comprueba el acceso al ejecutable por ruta absoluta
 
@@ -116,15 +136,15 @@ context-mode doctor
 
 Si `doctor` muestra `4 of 4 context-mode plugin hooks untrusted` y pregunta **Fix codex now?**, selecciona **Yes** para que ejecute `context-mode setup --agents codex`. Después, vuelve a ejecutar `context-mode doctor`. En nuestro caso, la fila `codex` pasó de `FAIL` a `PASS` tras el arreglo.
 
-Cierra y vuelve a abrir VS Code. Abre un chat nuevo de Codex y sigue la [prueba de Context Mode](#verificar-context-mode). Usa `context-mode doctor` para verificar la instalación o diagnosticar fallos. Puedes omitirlo al iniciar una sesión normal.
+Reinicia Codex Desktop. Abre un chat nuevo y sigue la [prueba de Context Mode](#verificar-context-mode). Usa `context-mode doctor` para verificar la instalación o diagnosticar fallos. Puedes omitirlo al iniciar una sesión normal.
 
 ### Verificar Context Mode
 
-**Prueba completada en Codex de VS Code.** Después de instalar Context Mode, puedes repetirla en un chat nuevo, sin un log real. Envía esta petición.
+Después de instalar Context Mode, abre un chat nuevo en Codex Desktop y envía esta petición. La prueba usa un log simulado.
 
 > Usa `ctx_execute` con JavaScript para generar en memoria un log simulado de 10.000 líneas de compilación. Inserta `ERROR TS2322: Type 'string' is not assignable to type 'number'` en la línea 7000. Emite el log como salida de `ctx_execute` para localizar el primer error de compilación. Muéstrame el error y una línea antes y después. Luego llama a `ctx_stats` y muestra el informe. No crees archivos.
 
-**Resultado verificado**.
+**Resultado de la prueba anterior en VS Code**.
 
 - Recuperó el error `TS2322` en la línea 7000 y las líneas 6999 y 7001.
 - La sesión completa, con 10 llamadas, produjo 363.194 bytes. Llegaron al modelo 13.385 bytes y quedaron fuera 349.809 bytes (96,3 %).
@@ -140,20 +160,25 @@ Pide al agente que ejecute `git status --short --branch` en un repositorio Git. 
 
 **Última prueba**. Vimos el estado del repositorio. La reescritura por RTK quedó pendiente de confirmar.
 
-## Caveman sin hooks (opcional)
+## Caveman
 
-Caveman ofrece una skill para obtener respuestas más breves. En **PowerShell normal**, ejecuta este comando para instalar las skills de Caveman para tu usuario de Codex. La opción `--no-hooks` omite la instalación del hook de inicio de sesión.
+Caveman ofrece una skill para obtener respuestas más breves. En **PowerShell normal**, ejecuta este comando para instalar las skills y el hook `SessionStart` para tu usuario de Codex.
 
 ```powershell
-npx -y github:JuliusBrussee/caveman -- --only codex --no-hooks
+npx -y github:JuliusBrussee/caveman -- --only codex
 ```
 
-Abre un chat nuevo de Codex en VS Code e invoca `$caveman` para activarlo en ese chat. Para volver al estilo habitual, escribe `stop caveman`.
+El instalador añade las skills para tu usuario y registra el hook `SessionStart` en `$CODEX_HOME/hooks.json` (`~/.codex/hooks.json` por defecto). En Windows, el hook resuelve `node` desde el `Path` de Codex.
+
+Abre **Codex CLI**, ejecuta `/hooks` y revisa y autoriza el hook `SessionStart` de Caveman. Luego abre un chat nuevo en Codex Desktop y comprueba que Caveman aplica automáticamente el modo configurado al iniciar la sesión. Para volver al estilo habitual durante ese chat, escribe `stop caveman`.
 
 ## Fuentes oficiales
 
+- [Instalación de ccusage](https://ccusage.com/guide/installation) y [lectura de registros de Codex](https://ccusage.com/guide/codex/).
 - [Guía oficial de instalación de Caveman](https://github.com/JuliusBrussee/caveman/blob/main/INSTALL.md)
+- [Código del instalador de Caveman v5.0.0](https://github.com/JuliusBrussee/caveman/blob/v5.0.0/installer/install.js)
 - [Última versión estable de RTK](https://github.com/rtk-ai/rtk/releases/latest)
 - [Agentes compatibles con RTK](https://github.com/rtk-ai/rtk/blob/develop/docs/guide/getting-started/supported-agents.md)
 - [Requisitos e instalación de Context Mode v2](https://github.com/mksglu/context-mode/blob/main/docs/install/README.md)
 - [Instalación y confianza de los hooks de Context Mode en Codex](https://github.com/mksglu/context-mode/blob/main/docs/install/codex.md)
+- [Revisión y autorización de hooks en Codex CLI](https://learn.chatgpt.com/docs/hooks)

@@ -2,9 +2,11 @@
 
 GitNexus indexa el código de un repositorio Git. Úsalo para encontrar quién llama a una función, seguir un flujo o ver qué otras partes del código podrían verse afectadas por un cambio.
 
+Instala la CLI y registra el servidor MCP una vez por usuario. Crea un índice por cada repositorio Git que quieras explorar. Añade las [instrucciones de GitNexus](README.md#gitnexus) al `AGENTS.md` de los repositorios que lo usen.
+
 ## Instalar la CLI en Windows
 
-Abre **PowerShell normal**. Necesitas Git y Node.js **22.18 o posterior de la rama 22.x**, o **24.11 o posterior**. Si ya usas Node.js 24.15.0 para [Context Mode](ahorro-contexto.md#context-mode-v2), puedes usar esa misma versión.
+Abre **PowerShell normal**. Necesitas Git y Node.js **22.18 o posterior de la rama 22.x**, o **24.11 o posterior**. Si ya usas Node.js 24.15.0 para [Context Mode](../../../global/ahorro-contexto.md#context-mode-v2), puedes usar esa misma versión.
 
 ```powershell
 node --version
@@ -42,9 +44,9 @@ codex mcp add gitnexus -- cmd.exe /c gitnexus.cmd mcp
 codex mcp list
 ```
 
-Comprueba que `gitnexus` figura en el listado. Abre un chat nuevo de Codex en VS Code en el repositorio indexado. Pide que use GitNexus para identificar quién llama a la misma función y que cite el archivo del llamador. La integración queda verificada cuando la actividad del chat muestra una llamada al MCP de GitNexus y el resultado coincide con la comprobación en la CLI.
+Comprueba que `gitnexus` figura en el listado. Abre el repositorio indexado en Codex Desktop e inicia un chat nuevo. Pide que use GitNexus para identificar quién llama a la misma función y que cite el archivo del llamador. La integración queda verificada cuando la actividad del chat muestra una llamada al MCP de GitNexus y el resultado coincide con la comprobación en la CLI.
 
-La conexión MCP manual es la vía principal de esta guía. Si necesitas las skills y los hooks de GitNexus, usa la vía del **plugin oficial** de la [guía de integración](https://github.com/abhigyanpatwari/GitNexus/blob/main/docs/editor-setup.md). Sustituye el registro MCP manual al cambiar de vía y comprueba los hooks de GitNexus junto con [RTK y Context Mode](ahorro-contexto.md) antes de darlos por validados.
+La conexión MCP manual es la vía principal de esta guía. Si necesitas las skills y los hooks de GitNexus, usa la vía del **plugin oficial** de la [guía de integración](https://github.com/abhigyanpatwari/GitNexus/blob/main/docs/editor-setup.md). Sustituye el registro MCP manual al cambiar de vía y comprueba los hooks de GitNexus junto con [RTK y Context Mode](../../../global/ahorro-contexto.md) antes de darlos por validados.
 
 ## Fuentes oficiales
 

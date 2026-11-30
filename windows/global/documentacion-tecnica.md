@@ -11,11 +11,11 @@ codex plugin marketplace add upstash/context7
 codex plugin add context7@context7-marketplace
 ```
 
-Cuando se abra el navegador, completa el inicio de sesión en Context7. Después, inicia un chat nuevo de Codex en VS Code y sigue la [prueba de Context7](#verificar-context7).
+Cuando se abra el navegador, completa el inicio de sesión en Context7. Después, inicia un chat nuevo en Codex Desktop y sigue la [prueba de Context7](#verificar-context7).
 
 ### Verificar Context7
 
-La confirmación en Codex de VS Code queda pendiente.
+La prueba de integración y versión descrita aquí queda pendiente en Codex Desktop.
 
 Después de instalar Context7, abre un chat nuevo en un proyecto Angular cuyo `package.json` declare `@angular/core`. Envía esta petición.
 

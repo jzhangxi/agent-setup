@@ -1,12 +1,12 @@
-# Configuración general de Codex en Windows
+# Configuración general de Codex Desktop en Windows
 
 ## Requisitos comunes
 
-[Clona el repositorio](../README.md#clonar-el-repositorio) desde PowerShell con Git instalado. Comprueba que tienes la app de Codex para Windows, la extensión Codex en VS Code y Node.js con `npx`.
+[Clona el repositorio](../../README.md#clonar-el-repositorio) desde PowerShell con Git instalado. Comprueba que tienes Codex Desktop para Windows y Node.js con `npx`. Ten Codex CLI disponible para las guías que usan el comando `codex`.
 
 ## Integra las instrucciones globales en la app de Codex para Windows
 
-Abre **Personalization → Codex instructions**. Añade el contenido de [AGENTS.global.md](../AGENTS.global.md) a las instrucciones globales del usuario y conserva el texto que ya exista.
+Abre **Personalization → Codex instructions**. Añade el contenido de [AGENTS.global.md](../../AGENTS.global.md) a las instrucciones globales del usuario y conserva el texto que ya exista.
 
 ## Buscar otras skills
 
@@ -18,13 +18,16 @@ npx skills@latest add vercel-labs/skills --skill find-skills -a codex -g
 
 ## Comprobar las skills instaladas
 
-En **PowerShell normal**, comprueba que las skills que elegiste aparecen en el listado global de Codex con sus orígenes.
+En **PowerShell normal**, ejecuta el listado de usuario para ver las skills globales con sus orígenes. Ejecuta el listado del repositorio desde su raíz.
 
 ```powershell
+npx skills@latest list -a codex     # Repositorio actual
 npx skills@latest list -g -a codex
 ```
 
-**Lo que observamos.** El listado inicial mostró `grill-me`, `grilling` y `find-skills` con sus orígenes. Probamos `$grill-me` en Codex de VS Code y funcionó. De `find-skills` solo comprobamos su presencia en el listado.
+Para comprobar qué skills están disponibles, incluidas las de plugins, abre el proyecto en Codex Desktop y escribe `$` en un chat nuevo. Si una skill aparece tanto en el listado de usuario como en el del repositorio, hay copias en ambos ámbitos.
+
+**Prueba anterior en VS Code.** El listado inicial mostró `grill-me`, `grilling` y `find-skills` con sus orígenes. Allí funcionó `$grill-me`. De `find-skills` solo comprobamos su presencia en el listado.
 
 ## Skills de Matt Pocock pendientes de investigar
 
