@@ -27,6 +27,7 @@ $grupos = @(
     }
     @{ Origen = 'addyosmani/agent-skills'; Skills = @('code-review-and-quality') }
     @{ Origen = 'DietrichGebert/ponytail'; Skills = @('ponytail') }
+    @{ Origen = 'cloudflare/security-audit-skill'; Skills = @('security-audit') }
 )
 
 if ($Tipo -eq 'Angular') {
@@ -34,6 +35,7 @@ if ($Tipo -eq 'Angular') {
         @{ Origen = 'angular/skills'; Skills = @('angular-developer') }
         @{ Origen = 'anthropics/skills'; Skills = @('frontend-design') }
         @{ Origen = 'vercel-labs/agent-skills'; Skills = @('web-design-guidelines') }
+        @{ Origen = 'pbakaus/impeccable'; Skills = @('impeccable') }
     )
 }
 
