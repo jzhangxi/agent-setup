@@ -1,4 +1,4 @@
-# codex-setup
+# agent-setup
 
 Este repositorio documenta la configuración de Claude Code y Codex Desktop en Windows nativo. Instala las herramientas compartidas una vez y aplica a cada cliente los pasos de configuración que le correspondan.
 
@@ -9,8 +9,8 @@ Consulta el [Índice de herramientas, fuentes oficiales y comprobaciones](window
 Clona el repositorio desde PowerShell con Git instalado.
 
 ```powershell
-git clone https://github.com/jzhangxi/codex-setup.git
-cd codex-setup
+git clone https://github.com/jzhangxi/agent-setup.git
+cd agent-setup
 ```
 
 ## Configurar un PC nuevo

@@ -30,15 +30,15 @@ La prueba interactiva queda pendiente en Claude Code y en Codex Desktop. Realiza
 
 #### Activación automática
 
-Abre un chat nuevo en el repositorio `codex-setup` y envía esta petición sin mencionar Superpowers.
+Abre un chat nuevo en el repositorio `agent-setup` y envía esta petición sin mencionar Superpowers.
 
-> Quiero una guía rápida para comprobar `codex-setup` en un PC nuevo. Revisa el README y las guías de Windows. Ayúdame a decidir si conviene añadir la lista de comprobación al README o a la guía de configuración general. Antes de editar, explícame las opciones, recomiéndame una y espera mi decisión.
+> Quiero una guía rápida para comprobar `agent-setup` en un PC nuevo. Revisa el README y las guías de Windows. Ayúdame a decidir si conviene añadir la lista de comprobación al README o a la guía de configuración general. Antes de editar, explícame las opciones, recomiéndame una y espera mi decisión.
 
 Busca en la actividad del chat que se haya cargado una skill de Superpowers, por ejemplo `brainstorming`. Una pregunta o un plan también podrían venir del `AGENTS.md` global. Si la actividad no muestra la carga, deja la activación automática como pendiente de confirmar.
 
 #### Activación explícita
 
-Si la activación automática queda sin confirmar, abre otro chat en `codex-setup`. Busca `brainstorming` en el selector de skills, selecciónala y repite la petición. Comprueba en la actividad que se haya cargado la skill de Superpowers y registra este resultado por separado.
+Si la activación automática queda sin confirmar, abre otro chat en `agent-setup`. Busca `brainstorming` en el selector de skills, selecciónala y repite la petición. Comprueba en la actividad que se haya cargado la skill de Superpowers y registra este resultado por separado.
 
 ## Poner a prueba planes y decisiones
 
