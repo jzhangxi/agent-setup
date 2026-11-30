@@ -5,7 +5,7 @@ Configuración global de usuario en Windows nativo. Claude Code puede coordinar 
 ## Requisitos
 
 - Claude Code y Codex CLI instalados y autenticados con sus respectivas suscripciones.
-- Node.js 22 o superior en PATH (requisito de Jev; el plugin oficial de Codex requiere 18.18 o superior).
+- Node.js 18.18 o superior en PATH (requisito del plugin oficial de Codex).
 - Configuración compartida de herramientas según las demás guías de este repositorio.
 
 Comprueba desde PowerShell:
@@ -35,30 +35,7 @@ El plugin reutiliza la instalación local de Codex. Si setup indica que falta au
 
 Mantén Review Gate desactivado: la revisión obligatoria al finalizar puede provocar ciclos de corrección y revisión que consumen ambas cuotas. Las revisiones puntuales siguen disponibles.
 
-El subagente de rescate incluye instrucciones de delegación proactiva; no es necesario añadir una política global personalizada de delegación inicialmente.
-
-## MyNameIsJev sin OpenRouter
-
-Plugin comunitario opcional para Claude Code. En esta configuración solo interesa la monitorización y el control manual, no el clasificador externo.
-
-```text
-/plugin marketplace add bradsec/mynameisjev
-/plugin install mynameisjev@mynameisjev
-/reload-plugins
-/mynameisjev:off
-/mynameisjev:check off
-/mynameisjev:statusline install
-```
-
-No configures OPENROUTER_API_KEY, no actives el clasificador ni las comprobaciones externas, y no actives la sincronización de instrucciones de Jev: este repositorio ya gestiona sus propias instrucciones. Sin OpenRouter no hay clasificación automática por dificultad; Claude sigue utilizando el plugin oficial para delegar. Los prefijos manuales de Jev pueden funcionar sin clave.
-
-La instalación de la barra de estado guarda una copia de la configuración previa. Para restaurarla:
-
-```text
-/mynameisjev:statusline uninstall
-```
-
-Actualiza Jev manualmente con `/plugin update mynameisjev@mynameisjev`. Comprueba los comandos y la configuración efectiva de la versión instalada antes de usarlo con código de empresa.
+El subagente de rescate incluye instrucciones de delegación proactiva. El plugin oficial no equilibra automáticamente el consumo de las dos suscripciones; por ahora, la decisión de delegar se basa en la tarea y en las instrucciones del usuario.
 
 ## Sesiones y revisiones
 
@@ -94,9 +71,8 @@ El comando rescue documentado no ofrece un parámetro --cwd; no presupongas que 
 
 1. Comprueba los plugins instalados con `claude plugin list` desde PowerShell.
 2. En Claude Code, ejecuta `/codex:setup` y verifica autenticación y Review Gate desactivado.
-3. Comprueba la barra de estado de Jev y que su clasificador y comprobaciones externas están desactivados.
-4. Desde un repositorio de prueba, ejecuta una delegación de solo lectura y comprueba su resultado, directorio y sesión. Esta prueba consume cuota.
-5. Comprueba si la sesión aparece en Desktop y si se puede retomar desde CLI.
+3. Desde un repositorio de prueba, ejecuta una delegación de solo lectura y comprueba su resultado, directorio y sesión. Esta prueba consume cuota.
+4. Comprueba si la sesión aparece en Desktop y si se puede retomar desde CLI.
 
 La compatibilidad conjunta con los hooks de RTK, Caveman y Context Mode, la clasificación de sesiones en Desktop y la coordinación paralela entre repositorios quedan pendientes de prueba en Windows. No se garantiza ahorro de cuota: compáralo con ccusage y los límites reales de ambas suscripciones.
 
@@ -104,5 +80,4 @@ La compatibilidad conjunta con los hooks de RTK, Caveman y Context Mode, la clas
 
 - [Plugin oficial de Codex](https://github.com/openai/codex-plugin-cc)
 - [Comando rescue](https://github.com/openai/codex-plugin-cc/blob/main/plugins/codex/commands/rescue.md)
-- [MyNameIsJev](https://github.com/bradsec/mynameisjev)
 - [Incidencia sobre historial de sesiones](https://github.com/openai/codex-plugin-cc/issues/282)

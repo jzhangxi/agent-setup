@@ -29,7 +29,6 @@ Para las skills globales, usa el listado de usuario y después el selector del c
 | `find-skills` | Encuentra skills para una tarea. | [Vercel](https://github.com/vercel-labs/skills) | Busca `find-skills` en el listado global. [Guía](global/general.md#buscar-otras-skills). |
 | `grill-me`, `grilling` | Ponen a prueba un plan mediante preguntas. | [Matt Pocock](https://github.com/mattpocock/skills) | Busca ambos nombres en el listado global. [Guía](global/planificacion.md#poner-a-prueba-planes-y-decisiones). |
 | Plugin oficial de Codex para Claude Code | Delega implementación, investigación y revisión a Codex. | [OpenAI](https://github.com/openai/codex-plugin-cc) | [Instalación y prueba](global/delegacion.md#plugin-oficial-de-codex). |
-| MyNameIsJev (opcional) | Monitoriza cuotas y facilita la selección manual de modelos sin OpenRouter. | [MyNameIsJev](https://github.com/bradsec/mynameisjev) | [Configuración y barra de estado](global/delegacion.md#mynameisjev-sin-openrouter). |
 
 ## Herramientas por proyecto
 
