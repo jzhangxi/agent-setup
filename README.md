@@ -18,13 +18,15 @@ cd agent-setup
 1. Comprueba los requisitos compartidos y sigue la [configuración general de los clientes que uses](windows/global/general.md).
 2. [Instala y verifica RTK](windows/global/ahorro-contexto.md#rtk) en ese PC.
 3. [Instala y verifica Caveman](windows/global/ahorro-contexto.md#caveman) en los clientes que uses.
-4. Abre el proyecto en tu cliente y añade las herramientas que requiera su tecnología o su flujo de trabajo.
+4. Si utilizas ambos clientes, configura la [delegación de Claude Code a Codex](windows/global/delegacion.md).
+5. Abre el proyecto en tu cliente y añade las herramientas que requiera su tecnología o su flujo de trabajo.
 
 ## Herramientas globales
 
 Configúralas una vez en el equipo o en tu cuenta de Windows, según indique cada guía. Sirven para trabajar en distintos proyectos.
 
 - [Configuración general](windows/global/general.md)
+- [Delegación entre Claude Code y Codex](windows/global/delegacion.md)
 - [Planificación y decisiones](windows/global/planificacion.md)
 - [Documentación técnica con Context7](windows/global/documentacion-tecnica.md)
 - [Instalación de plugins de .NET](windows/global/dotnet.md)
