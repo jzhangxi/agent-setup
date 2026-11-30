@@ -27,6 +27,7 @@ Configúralas una vez en el equipo o en tu cuenta de Windows, según indique cad
 - [Configuración general](windows/global/general.md)
 - [Planificación y decisiones](windows/global/planificacion.md)
 - [Documentación técnica con Context7](windows/global/documentacion-tecnica.md)
+- [Instalación de plugins de .NET](windows/global/dotnet.md)
 - [Medición del consumo con ccusage y ahorro de contexto](windows/global/ahorro-contexto.md)
 
 ## Herramientas por proyecto

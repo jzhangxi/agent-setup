@@ -2,7 +2,7 @@
 
 GitNexus indexa el código de un repositorio Git. Úsalo para encontrar quién llama a una función, seguir un flujo o ver qué otras partes del código podrían verse afectadas por un cambio.
 
-Instala la CLI y registra el servidor MCP una vez por usuario. Crea un índice por cada repositorio Git que quieras explorar. Añade las [instrucciones de GitNexus](README.md#gitnexus) al `AGENTS.md` de los repositorios que lo usen.
+Instala la CLI y registra el servidor MCP una vez por usuario. Crea un índice por cada repositorio Git que quieras explorar. Añade la [plantilla de exploración](AGENTS.code-exploration.md) al `AGENTS.md` de los repositorios que usen GitNexus.
 
 ## Instalar la CLI en Windows
 
