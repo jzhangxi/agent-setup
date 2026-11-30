@@ -19,7 +19,7 @@ winget install Anthropic.ClaudeCode
 claude --version
 ```
 
-Añade el contenido de [AGENTS.global.md](../../AGENTS.global.md) a `~/.claude/CLAUDE.md` junto a tus instrucciones existentes. Los ajustes y hooks de usuario se gestionan en `~/.claude/settings.json`. [Instrucciones y ajustes de Claude Code](https://code.claude.com/docs/en/memory).
+Añade el contenido de [AGENTS.global.md](../../AGENTS.global.md) a `~/.claude/CLAUDE.md` junto a tus instrucciones existentes. Si utilizas el plugin oficial de Codex, añade también la [restricción global de Astra y consulta los niveles de CLAUDE.md](delegacion.md#instrucciones-de-claude-code-claudemd). Los ajustes y hooks de usuario se gestionan en `~/.claude/settings.json`. [Instrucciones y ajustes de Claude Code](https://code.claude.com/docs/en/memory).
 
 ## Codex
 

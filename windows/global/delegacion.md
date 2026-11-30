@@ -37,6 +37,63 @@ Mantén Review Gate desactivado: la revisión obligatoria al finalizar puede pro
 
 El subagente de rescate incluye instrucciones de delegación proactiva. El plugin oficial no equilibra automáticamente el consumo de las dos suscripciones; por ahora, la decisión de delegar se basa en la tarea y en las instrucciones del usuario.
 
+## Instrucciones de Claude Code (CLAUDE.md)
+
+### Nivel global
+
+En `~/.claude/CLAUDE.md` (en Windows, `$HOME\.claude\CLAUDE.md`), conserva el contenido de [AGENTS.global.md](../../AGENTS.global.md) y añade este bloque si utilizas la delegación a Codex. No sustituyas otras instrucciones globales existentes.
+
+```markdown
+## Codex model restriction
+
+Never select or invoke GPT Astra without explicit user authorization,
+regardless of task complexity, available quota or plugin recommendations.
+
+Ensure the default model and any fallback comply with this restriction.
+```
+
+Comprueba que el modelo predeterminado de Codex y las alternativas que uses respetan esta restricción. Es una instrucción para el agente, no un bloqueo técnico del modelo.
+
+### Nivel de proyecto
+
+En la raíz de cada repositorio (Angular y ASP.NET por separado), crea o conserva un `CLAUDE.md` con esta importación:
+
+```markdown
+@AGENTS.md
+```
+
+Las convenciones técnicas, los límites del proyecto y las reglas de control de versiones (Git local y TFVC cuando corresponda) pertenecen a su `AGENTS.md`. El [script de setup por proyecto](../por-proyecto/setup-proyecto.ps1) crea estos archivos si faltan y conserva las instrucciones existentes.
+
+### Nivel de workspace superior (pendiente)
+
+No instales este archivo todavía en el entorno TFVC: la coordinación multirrepositorio no está verificada y las ramas de TFVC se gestionan por separado. Mientras tanto, abre Claude Code desde la raíz de cada repositorio.
+
+Plantilla para un futuro directorio común (adapta las rutas a los nombres reales):
+
+```markdown
+# Full-stack workspace
+
+- Frontend/: Angular repository.
+- Backend/: ASP.NET repository.
+
+Maintain a full-stack understanding of the system.
+
+When delegating implementation to Codex:
+
+- Use separate Codex sessions for frontend and backend.
+- Start each session from its corresponding repository root.
+- Respect repository-specific AGENTS.md instructions and skills.
+- Restrict modifications to the assigned repository.
+- Run independent implementations in parallel when possible.
+- Coordinate and validate cross-repository integration.
+
+Follow the official OpenAI Codex plugin for delegation and execution.
+```
+
+La plantilla expresa los límites deseados, pero no garantiza el aislamiento de las sesiones. Consulta las limitaciones en [Coordinación de varios repositorios](#coordinación-de-varios-repositorios).
+
+No añadas todavía reglas de reparto de cuotas: el hook local de cuotas está pendiente de desarrollo y validación.
+
 ## Sesiones y revisiones
 
 | Comando en Claude Code | Uso |
