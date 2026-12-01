@@ -27,13 +27,11 @@ Instala en Claude Code, en el ámbito de usuario. Los siguientes comandos se eje
 /plugin marketplace add openai/codex-plugin-cc
 /plugin install codex@openai-codex
 /reload-plugins
-/codex:setup
-/codex:setup --disable-review-gate
 ```
 
-El plugin reutiliza la instalación local de Codex. Si setup indica que falta autenticación, inicia sesión en Codex antes de continuar.
+El plugin reutiliza la instalación local de Codex. Review Gate se guarda por workspace. Abre Claude Code desde la raíz de cada repositorio y ejecuta `/codex:setup`. Si indica que falta autenticación, inicia sesión en Codex antes de continuar.
 
-Mantén Review Gate desactivado: la revisión obligatoria al finalizar puede provocar ciclos de corrección y revisión que consumen ambas cuotas. Las revisiones puntuales siguen disponibles.
+Si Review Gate está activado en ese repositorio, ejecuta `/codex:setup --disable-review-gate` desde esa raíz. La revisión obligatoria al finalizar puede provocar ciclos de corrección y revisión que consumen ambas cuotas. Las revisiones puntuales siguen disponibles.
 
 El subagente de rescate incluye instrucciones de delegación proactiva. El plugin oficial no equilibra automáticamente el consumo de las dos suscripciones; por ahora, la decisión de delegar se basa en la tarea y en las instrucciones del usuario.
 
@@ -52,7 +50,7 @@ regardless of task complexity, available quota or plugin recommendations.
 Ensure the default model and any fallback comply with this restriction.
 ```
 
-Comprueba que el modelo predeterminado de Codex y las alternativas que uses respetan esta restricción. Es una instrucción para el agente, no un bloqueo técnico del modelo.
+Este bloque instruye a Claude Code cuando delega en Codex. Si quieres aplicar la misma regla en sesiones directas de Codex, copia el bloque a `~/.codex/AGENTS.md`. Comprueba que el modelo predeterminado de Codex y las alternativas que uses respetan la restricción.
 
 ### Nivel de proyecto
 
@@ -127,7 +125,7 @@ El comando rescue documentado no ofrece un parámetro --cwd; no presupongas que 
 ## Verificación
 
 1. Comprueba los plugins instalados con `claude plugin list` desde PowerShell.
-2. En Claude Code, ejecuta `/codex:setup` y verifica autenticación y Review Gate desactivado.
+2. Desde la raíz de cada repositorio, ejecuta `/codex:setup` en Claude Code y verifica la autenticación y que Review Gate esté desactivado.
 3. Desde un repositorio de prueba, ejecuta una delegación de solo lectura y comprueba su resultado, directorio y sesión. Esta prueba consume cuota.
 4. Comprueba si la sesión aparece en Desktop y si se puede retomar desde CLI.
 

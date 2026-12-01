@@ -12,22 +12,24 @@ Instala las skills desde la raíz del repositorio y comprueba qué puede cargar 
 
 El [script de setup](../setup-proyecto.ps1) copia las skills comunes de arquitectura, depuración y calidad a `.agents/skills/` para Codex y a `.claude/skills/` para Claude Code. Las skills comunes incluyen `security-audit`. Angular añade `angular-developer`, `frontend-design`, `web-design-guidelines` e `impeccable`. ASP.NET usa solo las skills comunes. Instala los [plugins de .NET](../../global/dotnet.md) por usuario si los necesitas.
 
-Usa **CMD normal** con Git y una versión de Node.js compatible con [la CLI de skills](https://github.com/vercel-labs/skills). Copia el script `setup-proyecto.ps1` a tu carpeta de scripts o utiliza su ruta absoluta. En los ejemplos se utiliza `C:\Users\Jie\Documents\Dimaim\Scripts\setup-proyecto.ps1`; adapta esa ruta si guardas el instalador en otra ubicación.
+Usa **CMD normal** con Git y Node.js 22.20.0 o posterior para [`skills@1.9.1`](https://registry.npmjs.org/skills/1.9.1), la versión predeterminada. Usa `-VersionCli` para elegir otra versión exacta y comprueba su requisito de Node.js. Adapta la ruta de los ejemplos a tu copia de `agent-setup`. Usa el script desde esa copia si activas Serena o GitNexus, porque necesita leer la plantilla de exploración junto al script.
 
 Abre CMD en la raíz del proyecto que quieres preparar y ejecuta únicamente el comando correspondiente a su tecnología.
 
 ### Angular — Frontend
 
 ```cmd
-powershell -NoProfile -ExecutionPolicy Bypass -File "C:\Users\Jie\Documents\Dimaim\Scripts\setup-proyecto.ps1" -Tipo Angular -RutaProyecto "."
+powershell -NoProfile -ExecutionPolicy Bypass -File "C:\ruta\agent-setup\windows\por-proyecto\setup-proyecto.ps1" -Tipo Angular -RutaProyecto "." -SoloPlan
 ```
 
 ### ASP.NET — Backend
 
 ```cmd
-powershell -NoProfile -ExecutionPolicy Bypass -File "C:\Users\Jie\Documents\Dimaim\Scripts\setup-proyecto.ps1" -Tipo AspNet -RutaProyecto "."
+powershell -NoProfile -ExecutionPolicy Bypass -File "C:\ruta\agent-setup\windows\por-proyecto\setup-proyecto.ps1" -Tipo AspNet -RutaProyecto "." -SoloPlan
 ```
 
-`-RutaProyecto "."` identifica el directorio actual de CMD, no la carpeta donde está el instalador. Ejecuta cada comando desde la raíz de su repositorio. `-ExecutionPolicy Bypass` se aplica al proceso de PowerShell iniciado por el comando, sin cambiar la política permanente del equipo.
+`-RutaProyecto "."` identifica el directorio actual de CMD. Ejecuta el comando desde la raíz del repositorio Git. `-Forzar` omite esa comprobación si preparas deliberadamente otra carpeta. La protección de destinos rechaza los enlaces y puntos de reanálisis. `-ExecutionPolicy Bypass` se aplica al proceso de PowerShell iniciado por el comando, sin cambiar la política permanente del equipo.
 
-Añade `-WhatIf` al final del comando para ver qué instalaría y qué archivos crearía o actualizaría. El script crea `AGENTS.md` con un encabezado si falta. Crea o actualiza `CLAUDE.md` con la referencia `@AGENTS.md` y conserva las instrucciones existentes. Escribe las reglas comunes en `AGENTS.md`. Si usas Serena o GitNexus, puedes añadir la [plantilla de exploración](exploracion-codigo/AGENTS.code-exploration.md) por separado.
+`-SoloPlan` activa `-WhatIf`. Quita el interruptor cuando quieras aplicar el plan. El script conserva los grupos cuyas skills ya existen en ambos clientes. Usa `-Actualizar` para volver a copiarlos. Para fijar un origen, revisa su código y escribe el SHA completo del commit en su campo `Ref` en la tabla al inicio del script. Si `Ref` está vacío, el script avisa «sin fijar» y la CLI usa la revisión predeterminada del origen.
+
+El script crea `AGENTS.md` si falta y añade la importación `@AGENTS.md` en `CLAUDE.md` si aún no existe. Añade `-Serena`, `-GitNexus` o ambos para preparar [la exploración de código](exploracion-codigo/README.md). Estos interruptores añaden el bloque compartido de exploración y las exclusiones locales a `.gitignore`.

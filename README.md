@@ -45,4 +45,4 @@ Guarda las convenciones compartidas en `AGENTS.md`. Si el proyecto usa `CLAUDE.m
 
 El repositorio guarda las instrucciones, los comandos y los scripts. Los binarios, las credenciales, el historial y la configuración local generada, como `hooks.json`, quedan fuera del repositorio.
 
-`skills@latest` y la última versión estable de RTK pueden cambiar. Puedes repetir el procedimiento aunque las versiones instaladas varíen.
+Los instaladores fijan las versiones de RTK y de la CLI de skills. Consulta cómo [verificar el ZIP de RTK](windows/global/ahorro-contexto.md#instala-rtk-en-powershell-como-administrador) y cómo [fijar las revisiones de las skills](windows/por-proyecto/general/README.md#setup-para-angular-y-aspnet).
