@@ -16,7 +16,11 @@ El menú permite preparar el proyecto actual (Angular o ASP.NET, con Serena y Gi
 
 Las dos validaciones del PC son de solo lectura y también funcionan sin menú con `--validar-claude` o `--validar-codex`. Cada comprobación muestra `OK`, `AVISO` o `FALTA` y enlaza su guía. El código de salida es 1 si hay alguna falta y 0 en los demás casos. Usa `--home <dir>` para comprobar otro directorio de usuario.
 
-La validación de hooks y de Context7 comprueba su configuración local. Las guías indican cómo probarlos en una sesión del cliente. El estado de la sesión de Codex aparece como `AVISO` porque la consulta del CLI puede escribir en el directorio de usuario.
+Los validadores localizan `npx.cmd`, Claude Code y Codex en `PATH` sin ejecutarlos. Para la sesión de Codex solo comprueban si existe el archivo `~/.codex/auth.json`. Si falta, muestran un aviso para iniciar sesión. La validez de las credenciales queda sin comprobar.
+
+Ambos validadores comprueban Git, Node.js, `npx.cmd`, las skills `find-skills`, `grill-me` y `grilling`, y el plugin Superpowers. Los seis plugins de .NET son opcionales en ambos clientes. En Codex, compruébalos en la app si el validador no encuentra una entrada habilitada en la configuración local. [Guía de .NET](windows/global/dotnet.md#codex).
+
+Cada validador revisa las instrucciones globales y la configuración local de los hooks, Caveman y Context7 de su cliente. Las guías indican cómo probarlos en una sesión.
 
 Vuelve a ejecutar el comando para obtener la versión de la rama por defecto desde GitHub. Fija una etiqueta con `npx "github:jzhangxi/agent-setup#<tag>"` para repetir la misma versión. El paquete se descarga en la caché de npm. [Documentación de npx](https://docs.npmjs.com/cli/npx/).
 
@@ -29,6 +33,13 @@ Clona el repositorio desde PowerShell con Git instalado.
 ```powershell
 git clone https://github.com/jzhangxi/agent-setup.git
 cd agent-setup
+```
+
+Desde el repositorio clonado puedes validar con Node.js directamente y evitar el uso de la caché de `npx`.
+
+```powershell
+node bin/agent-setup.mjs --validar-claude
+node bin/agent-setup.mjs --validar-codex
 ```
 
 ## Configurar un PC nuevo

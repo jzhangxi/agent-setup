@@ -136,7 +136,9 @@ const hooks = (command) => [{ matcher: 'Bash', hooks: [{ type: 'command', comman
 const rtk = hooks('"C:/Program Files/RTK/rtk.exe" hook claude');
 const pluginsDotnet = ['dotnet', 'dotnet-aspnetcore', 'dotnet-data', 'dotnet-test', 'dotnet-diag', 'dotnet-nuget']
   .map((nombre) => `${nombre}@dotnet-agent-skills`);
-const pluginsClaude = ['caveman@caveman', 'context7@context7-marketplace', ...pluginsDotnet];
+const superpowersClaude = 'superpowers@claude-plugins-official';
+const superpowersCodex = 'superpowers@openai-curated';
+const pluginsClaude = ['caveman@caveman', 'context7@context7-marketplace', superpowersClaude, ...pluginsDotnet];
 const settings = {
   secret: secreto,
   hooks: { PreToolUse: rtk },
@@ -146,6 +148,8 @@ const config = `[plugins."context7@context7-marketplace"]
 enabled = true
 [mcp_servers.otro.env]
 API_KEY = "${secreto}"`;
+const configSuperpowers = `[plugins."${superpowersCodex}"]\nenabled = true`;
+const configDotnet = pluginsDotnet.map((id) => `[plugins."${id}"]\nenabled = true`).join('\n');
 const archivos = {
   '.claude/CLAUDE.md': instrucciones,
   '.claude/settings.json': JSON.stringify(settings),
@@ -155,14 +159,15 @@ const archivos = {
     }]])),
   }),
   ...Object.fromEntries(pluginsClaude.map((id) => [`.claude/plugins/cache/${id}`, ''])),
-  '.claude/skills/find-skills/SKILL.md': secreto,
+  ...Object.fromEntries(['find-skills', 'grill-me', 'grilling']
+    .map((skill) => [`.claude/skills/${skill}/SKILL.md`, secreto])),
   '.codex/AGENTS.md': instrucciones,
   '.codex/auth.json': secreto,
   '.codex/hooks.json': JSON.stringify({ hooks: {
     PreToolUse: hooks('rtk.exe hook codex'),
     SessionStart: hooks('node "C:/fake/caveman/codex-sessionstart.js"'),
   } }),
-  '.codex/config.toml': config,
+  '.codex/config.toml': [config, configSuperpowers, configDotnet].join('\n'),
   '.codex/plugins/cache/context7-marketplace/context7/1.0.2/.mcp.json': JSON.stringify({
     mcpServers: { context7: { url: 'https://mcp.context7.com/mcp', secret: secreto } },
   }),
@@ -172,25 +177,26 @@ const archivos = {
 const versiones = {
   git: 'git version 2.50.0.windows.1',
   node: 'v22.20.0',
-  'npx.cmd': '10.9.3',
-  claude: '2.1.42 (Claude Code)',
-  codex: 'codex-cli 0.123.0',
   rtk: 'rtk 0.37.2',
 };
 
-function validacion({ files = archivos, versions = versiones, ...opciones } = {}) {
+function validacion({ files = archivos, versions = versiones, comandosAusentes = [], ...opciones } = {}) {
   const rutas = new Map(Object.entries(files).map(([nombre, contenido]) => [resolve(home, nombre), contenido]));
   const procesos = [];
+  const lecturas = [];
   return {
     procesos,
+    lecturas,
     ...entorno({
       tty: false,
       home,
       ...opciones,
       fs: Object.freeze({
         existsSync: (ruta) => rutas.has(ruta),
+        statSync: (ruta) => rutas.has(ruta) ? { isFile: () => true } : undefined,
         readFileSync(ruta) {
           if (ruta instanceof URL) return readFileSync(ruta, 'utf8');
+          lecturas.push(ruta);
           assert.ok(ruta.startsWith(home));
           if (!rutas.has(ruta)) throw new Error(secreto);
           return rutas.get(ruta);
@@ -203,7 +209,9 @@ function validacion({ files = archivos, versions = versiones, ...opciones } = {}
       spawn(exe, args, opts) {
         procesos.push([exe, args, opts]);
         const comando = args.at(-1);
-        const key = comando.match(/^& '(\S+)' '--version'/)?.[1];
+        const consulta = comando.match(/^if \(Get-Command '(\S+)' -CommandType Application -ErrorAction SilentlyContinue\) \{ exit 0 \}; exit 1$/);
+        if (consulta) return { status: comandosAusentes.includes(consulta[1]) ? 1 : 0, stdout: secreto, stderr: secreto };
+        const key = comando.match(/^& '(\S+)\.exe' '--version'/)?.[1];
         const stdout = versions[key];
         return { status: stdout ? 0 : 1, stdout: stdout ? `${stdout}\n${secreto}` : secreto, stderr: secreto };
       },
@@ -212,34 +220,43 @@ function validacion({ files = archivos, versions = versiones, ...opciones } = {}
 }
 
 for (const [agente, opcion, probes] of [
-  ['Claude', '2', ['git', 'node', 'npx.cmd', 'claude', 'rtk']],
-  ['Codex', '3', ['codex', 'rtk']],
+  ['Claude', '2', ['git', 'node', '?npx.cmd', '?claude', 'rtk']],
+  ['Codex', '3', ['git', 'node', '?npx.cmd', '?codex', 'rtk']],
 ]) {
   const flag = `--validar-${agente.toLowerCase()}`;
 
   test(`${agente} valida la configuración en solo lectura y oculta secretos`, async () => {
     const e = validacion();
     assert.equal(await e.ejecutar([flag, '--home', home]), 0);
-    assert.equal(e.salida.length, agente === 'Claude' ? 16 : 10);
-    const avisos = e.salida.filter((linea) => /^AVISO /.test(linea));
-    assert.equal(avisos.length, 0);
-    assert.ok(e.salida.every((linea) => /^(OK|AVISO) .+file:\/\//.test(linea)));
+    assert.equal(e.salida.length, agente === 'Claude' ? 19 : 20);
+    assert.ok(e.salida.every((linea) => /^OK .+file:\/\//.test(linea)));
+    for (const nombre of ['Git', 'Node.js', 'npx.cmd', 'grill-me', 'grilling', 'Superpowers', ...pluginsDotnet]) {
+      assert.ok(e.salida.some((linea) => linea.startsWith(`OK ${nombre} `)), nombre);
+    }
+    if (agente === 'Codex') {
+      assert.match(e.salida.find((linea) => linea.startsWith('OK Sesión de Codex ')),
+        /credenciales presentes \(validez no comprobada: codex login status escribe en disco\)/);
+      assert.ok(!e.lecturas.includes(resolve(home, '.codex/auth.json')));
+    }
     assert.ok(!e.salida.join('\n').includes(secreto));
     assert.deepEqual(e.procesos.map(([, args]) => args.at(-1)),
-      probes.map((probe) => `& '${probe}' '--version'; exit $LASTEXITCODE`));
+      probes.map((probe) => probe.startsWith('?')
+        ? `if (Get-Command '${probe.slice(1)}' -CommandType Application -ErrorAction SilentlyContinue) { exit 0 }; exit 1`
+        : `& '${probe}.exe' '--version'; exit $LASTEXITCODE`));
     assert.ok(e.procesos.every(([exe, , opts]) => exe === 'powershell.exe' &&
       opts.shell === false && opts.stdio.join(',') === 'ignore,pipe,pipe'));
   });
 
   test(`${agente} informa faltas y oculta errores de configuración y procesos`, async () => {
     const e = validacion({
-      versions: { ...versiones, node: 'v22.19.9', rtk: 'rtk 0.37.1', codex: '' },
+      versions: { ...versiones, node: 'v22.19.9', rtk: 'rtk 0.37.1' },
+      comandosAusentes: ['codex', 'npx.cmd', 'claude'],
       files: { ...archivos, '.claude/settings.json': `{${secreto}`, '.codex/hooks.json': `{${secreto}`,
         '.codex/config.toml': config.replace('enabled = true', 'enabled = false') },
     });
     assert.equal(await e.ejecutar([flag, '--home', home]), 1);
-    for (const nombre of agente === 'Claude' ? ['Node.js', 'RTK', 'Hook RTK', 'Caveman', 'Context7']
-      : ['Codex CLI', 'Hook RTK', 'Caveman', 'Context7 MCP']) {
+    const especificos = agente === 'Claude' ? ['Claude Code CLI', 'RTK', 'Context7'] : ['Codex CLI', 'Context7 MCP'];
+    for (const nombre of ['Node.js', 'npx.cmd', 'Superpowers', 'Hook RTK', 'Caveman', ...especificos]) {
       assert.ok(e.salida.some((linea) => linea.startsWith(`FALTA ${nombre} `)), nombre);
     }
     assert.ok(!e.salida.join('\n').includes(secreto));
@@ -257,6 +274,15 @@ for (const [agente, opcion, probes] of [
   });
 }
 
+test('Codex avisa si faltan las credenciales sin leerlas ni cambiar el código de salida', async () => {
+  const files = { ...archivos };
+  delete files['.codex/auth.json'];
+  const e = validacion({ files });
+  assert.equal(await e.ejecutar(['--validar-codex']), 0);
+  assert.match(e.salida.find((linea) => linea.startsWith('AVISO Sesión de Codex ')), /inicia sesión con codex login/);
+  assert.ok(!e.lecturas.includes(resolve(home, '.codex/auth.json')));
+});
+
 test('Claude avisa de plugins .NET opcionales sin cambiar el código de salida', async () => {
   const e = validacion({ files: {
     ...archivos, '.claude/settings.json': JSON.stringify({
@@ -268,6 +294,35 @@ test('Claude avisa de plugins .NET opcionales sin cambiar el código de salida',
   assert.match(e.salida.find((linea) => linea.startsWith('AVISO ')), /dotnet@dotnet-agent-skills/);
 });
 
+test('Codex avisa de plugins .NET ausentes o deshabilitados y remite a la app', async () => {
+  const [ausente, deshabilitado] = pluginsDotnet;
+  const toml = [
+    config, configSuperpowers,
+    `[plugins.'${deshabilitado}'] # plugin\nenabled = false`,
+    ...pluginsDotnet.slice(2).map((id) => `[plugins."${id}"]\nenabled = true`),
+  ].join('\n');
+  const e = validacion({ files: { ...archivos, '.codex/config.toml': toml } });
+  assert.equal(await e.ejecutar(['--validar-codex']), 0);
+  const avisos = e.salida.filter((linea) => linea.startsWith('AVISO '));
+  assert.equal(avisos.length, 2);
+  for (const id of [ausente, deshabilitado]) {
+    assert.match(avisos.find((linea) => linea.startsWith(`AVISO ${id} `)), /comprueba en la app/i);
+  }
+});
+
+test('Codex exige que Superpowers esté habilitado en su propia tabla', async () => {
+  for (const entrada of [
+    configSuperpowers.replace('true', 'false'),
+    `# [plugins."${superpowersCodex}"]\nenabled = true`,
+    `[plugins."${superpowersCodex}".mcp_servers.otro]\nenabled = true`,
+  ]) {
+    const toml = [config, configDotnet, entrada].join('\n');
+    const e = validacion({ files: { ...archivos, '.codex/config.toml': toml } });
+    assert.equal(await e.ejecutar(['--validar-codex']), 1);
+    assert.ok(e.salida.some((linea) => linea.startsWith('FALTA Superpowers ')));
+  }
+});
+
 test('Codex distingue un MCP directo habilitado de una entrada comentada o deshabilitada', async () => {
   for (const [toml, codigo] of [
     [`[mcp_servers."context7"] # servidor\nurl = "https://mcp.context7.com/mcp" # comentario`, 0],
@@ -275,7 +330,7 @@ test('Codex distingue un MCP directo habilitado de una entrada comentada o desha
     [`[mcp_servers.context7]\nurl = "https://mcp.context7.com/mcp"\nenabled = false`, 1],
     [`[otro]\ntexto = """\n[mcp_servers.context7]\nurl = 'https://mcp.context7.com/mcp'\n"""`, 1],
   ]) {
-    const e = validacion({ files: { ...archivos, '.codex/config.toml': toml } });
+    const e = validacion({ files: { ...archivos, '.codex/config.toml': [configSuperpowers, toml].join('\n') } });
     assert.equal(await e.ejecutar(['--validar-codex']), codigo);
   }
 });
