@@ -1,9 +1,9 @@
 # Exploración de código por repositorio
 
-Instala las CLI una vez por usuario y configura cada proyecto de forma independiente. Ejecuta primero el [setup por proyecto](../../setup-proyecto.ps1) para preparar los archivos de instrucciones y directorios de skills.
+Instala las CLI una vez por usuario y registra ambos MCP exclusivamente en cada proyecto que los necesite. Las dos guías siguen la misma secuencia: instalación global (una vez), inicialización por repositorio, registro local Claude Code, configuración Codex, comprobación y mantenimiento. Ejecuta primero el [setup por proyecto](../../setup-proyecto.ps1) para preparar los archivos de instrucciones y directorios de skills.
 
 - [Serena: instalación, inicialización, onboarding, MCP y mantenimiento](serena.md).
-- [GitNexus: instalación, índice, seis skills estándar, MCP y embeddings opcionales](exploracion-codigo.md).
+- [GitNexus: instalación, índice, seis skills estándar, MCP y embeddings opcionales](gitnexus.md).
 
 Añade una sola vez el contenido de [AGENTS.code-exploration.md](AGENTS.code-exploration.md) al `AGENTS.md` del proyecto. Mantén `CLAUDE.md` importando ese archivo. GitNexus puede instalar sus skills sin reescribir los archivos de instrucciones con `analyze --skip-agents-md`; Serena usa instrucciones nativas del MCP. No instalamos hooks adicionales de estas dos herramientas por defecto.
 

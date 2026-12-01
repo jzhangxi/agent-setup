@@ -1,10 +1,8 @@
-# Exploración de código con GitNexus
+# GitNexus por repositorio
 
-GitNexus indexa el código de un repositorio Git. Úsalo para encontrar quién llama a una función, seguir un flujo o ver qué otras partes del código podrían verse afectadas por un cambio.
+GitNexus indexa llamadas, dependencias, flujos e impacto de cambios. La CLI se instala globalmente; el MCP, el índice y las skills se configuran **solo en los repositorios que lo necesiten**. No instales hooks adicionales por defecto.
 
-Instala la CLI y registra el servidor MCP una vez por usuario. Crea un índice por cada repositorio Git que quieras explorar. Añade la [plantilla de exploración](AGENTS.code-exploration.md) al `AGENTS.md` de los repositorios que usen GitNexus.
-
-## Instalar la CLI en Windows
+## 1. Instalación global — una vez por ordenador
 
 Abre **PowerShell normal**. Necesitas Git y Node.js **22.18 o posterior de la rama 22.x**, o **24.11 o posterior**. Si ya usas Node.js 24.15.0 para [Context Mode](../../../global/ahorro-contexto.md#context-mode-v2), puedes usar esa misma versión.
 
@@ -17,7 +15,21 @@ gitnexus --version
 
 El paquete se instala en el entorno global de npm del Node activo. Si cambias de versión con NVM y `gitnexus` deja de estar disponible, vuelve a la versión anterior o instala el paquete en la nueva.
 
-## Inicializar cada proyecto e instalar sus skills
+Para actualizar la CLI: `npm.cmd install -g gitnexus`. Si ya registraste el MCP globalmente y quieres pasar al ámbito por proyecto, comprueba los registros existentes desde una carpeta sin configuración de proyecto y elimina solo los registros globales (si existen):
+
+```powershell
+Set-Location $HOME
+claude mcp remove --scope user gitnexus
+codex mcp remove gitnexus
+```
+
+Esto no elimina la CLI ni los índices. Si instalaste además un plugin o hooks globales, retira esa integración por su vía de instalación antes de continuar; quitar el MCP no elimina los hooks o las skills globales.
+
+## 2. Configuración por proyecto — repetir en cada repositorio
+
+Abre PowerShell en la raíz del checkout que vas a utilizar (no en la carpeta padre de varios proyectos). Ejecuta los pasos 2.1 a 2.4 en orden. No repitas el registro MCP ni la instalación de skills en cada sesión.
+
+### 2.1. Inicializar el índice e instalar las skills
 
 En **PowerShell normal**, abre la raíz del repositorio Git. Ejecuta primero el setup por proyecto de agent-setup para que existan `.agents/skills/`, `.claude/skills/`, `AGENTS.md` y `CLAUDE.md`.
 
@@ -47,7 +59,45 @@ gitnexus impact NombreDeFuncion --direction upstream
 
 Contrasta al menos un llamador con el código. Si hay varios símbolos con el mismo nombre, añade `--file` con la ruta del archivo. Comprueba también los cambios locales no confirmados: el estado del último commit no prueba por sí solo que el grafo refleje el árbol de trabajo. Si falla la búsqueda de texto completo en Windows, consulta los requisitos de Visual C++ y OpenSSL en la [guía de diagnóstico de GitNexus](https://github.com/abhigyanpatwari/GitNexus/blob/main/gitnexus/README.md#windows-full-text-search-unavailable).
 
-## Skills oficiales: auditoría y selección
+### 2.2. Conectar GitNexus a Claude Code
+
+Desde la misma raíz:
+
+```powershell
+claude mcp add --scope local gitnexus -- cmd.exe /c gitnexus.cmd mcp
+claude mcp list
+```
+
+El ámbito local es personal y específico de ese proyecto; no crea un registro global ni un archivo MCP compartido. Si ya existe el registro local correcto, no lo vuelvas a añadir.
+
+### 2.3. Conectar GitNexus a Codex
+
+En la misma raíz, crea el directorio si falta y abre la configuración por proyecto:
+
+```powershell
+New-Item -ItemType Directory -Force -Path '.codex' | Out-Null
+notepad '.codex/config.toml'
+```
+
+Añade este bloque sin duplicarlo y conserva los demás ajustes:
+
+```toml
+[mcp_servers.gitnexus]
+command = "cmd.exe"
+args = ["/c", "gitnexus.cmd", "mcp"]
+```
+
+Guarda el archivo y marca el proyecto como de confianza en Codex si corresponde. No uses `codex mcp add` para este paso: registra el MCP a nivel de usuario. Si la configuración debe ser personal, no incluyas el TOML en las subidas a Git/TFVC.
+
+### 2.4. Instrucciones y comprobación en ambos clientes
+
+Añade una sola vez la [plantilla de exploración](AGENTS.code-exploration.md) al `AGENTS.md` del proyecto; conserva `CLAUDE.md` importándolo. Si ya la añadiste al configurar Serena, no la repitas.
+
+Abre una sesión nueva de Claude Code y otra de Codex en el checkout. Comprueba `/mcp` en la CLI de cada cliente y pide a cada agente: «Usa GitNexus para identificar quién llama a NombreDeFuncion y cita el archivo del llamador». Verifica que hay una llamada MCP real al repositorio correcto y que coincide con la prueba de CLI del paso 2.1. El registro por proyecto no aísla necesariamente el acceso a otros índices; especifica el checkout correcto en las consultas.
+
+## 3. Uso y mantenimiento
+
+### Skills oficiales: auditoría y selección
 
 Las seis skills estándar se instalan con `analyze` (sin `--index-only` ni `--skip-skills`). No es necesario instalar el plugin completo para utilizarlas.
 
@@ -64,7 +114,7 @@ El [catálogo estándar](https://github.com/abhigyanpatwari/GitNexus/blob/82007f
 
 En las consultas, vincula el repositorio/check-out correcto, utiliza resultados acotados, verifica la frescura y contrasta el código cuando sea necesario. No asumas que el grafo resuelve todos los enlaces dinámicos. No ejecutes una cadena completa de análisis para un cambio simple. La existencia de una skill no obliga a usarla.
 
-## Mantener actualizado el índice
+### Mantener actualizado el índice
 
 Desde la raíz del repositorio:
 
@@ -81,7 +131,7 @@ gitnexus analyze --watch
 
 El modo watch actualiza el índice inicial e incrementalmente sin regenerar las instrucciones ni las skills; **no admite** `--index-only`, `--skip-agents-md` ni flags de embeddings explícitos. Evita lanzar otra reconstrucción del mismo índice mientras watch esté trabajando. Detén el proceso con Ctrl+C cuando no lo necesites. No utilices auto-sync ni operaciones remotas para proyectos que usan Git solo localmente y TFVC para las subidas.
 
-## Embeddings locales (opcional)
+### Embeddings locales (opcional)
 
 El grafo, las referencias y el análisis de impacto funcionan sin embeddings. Si necesitas búsqueda semántica adicional, instala el runtime local e indexa con CPU o, si hay una GPU NVIDIA compatible, CUDA.
 
@@ -99,33 +149,7 @@ gitnexus analyze --index-only --embeddings --embedding-device cuda
 
 No necesitas un proveedor de inferencia externo para este modo local. CUDA acelera los embeddings, no todo el grafo. Verifica los flags con `gitnexus analyze --help` y el dispositivo real en la salida de tu versión instalada; CUDA en Windows no está validado en este entorno. Para refrescar embeddings usa una ejecución puntual cuando sea necesario; watch no admite esos flags. No instales el runtime CUDA en todos los equipos por defecto.
 
-## Conectar GitNexus al cliente
-
-Registra el MCP en cada cliente que uses. Ambos pueden consultar el mismo índice si abren el mismo checkout y usan el mismo directorio de datos de GitNexus.
-
-### Conectar GitNexus a Claude Code
-
-En **PowerShell normal**, registra el servidor por usuario. `cmd.exe` ejecuta el `gitnexus.cmd` de la instalación compartida de npm.
-
-```powershell
-claude mcp add --scope user gitnexus -- cmd.exe /c gitnexus.cmd mcp
-claude mcp list
-```
-
-Abre el repositorio indexado en Claude Code y comprueba que GitNexus esté conectado en `/mcp`. Pide que identifique quién llama a la misma función que probaste en PowerShell. La comprobación en una sesión de Claude Code en Windows queda pendiente.
-
-### Conectar GitNexus a Codex
-
-Desde **PowerShell normal**, registra el servidor MCP por usuario. En Windows, `cmd.exe` ejecuta el archivo `gitnexus.cmd` de la instalación global de npm.
-
-```powershell
-codex mcp add gitnexus -- cmd.exe /c gitnexus.cmd mcp
-codex mcp list
-```
-
-Comprueba que `gitnexus` figura en el listado. Abre el repositorio indexado en Codex Desktop e inicia un chat nuevo. Pide que use GitNexus para identificar quién llama a la misma función y que cite el archivo del llamador. La integración queda verificada cuando la actividad del chat muestra una llamada al MCP de GitNexus y el resultado coincide con la comprobación en la CLI.
-
-La conexión MCP manual junto con las skills por proyecto es la vía principal. No instalamos hooks de GitNexus por defecto: sus adaptadores enriquecen búsquedas y avisan de índices obsoletos, lo que puede solaparse con [RTK y Context Mode](../../../global/ahorro-contexto.md). La convivencia y el ahorro real de tokens todavía no están medidos. Como alternativa de integración global completa, `gitnexus setup -c claude,codex` instala MCP, skills y hooks; también existe la vía del plugin oficial descrita en la [guía de integración](https://github.com/abhigyanpatwari/GitNexus/blob/main/docs/editor-setup.md). Elige una vía, no acumules MCP, skills y hooks duplicados. Codex puede requerir aprobar los nuevos hooks en `/hooks`.
+La vía manual por proyecto es la recomendada. La instalación global completa (`gitnexus setup -c claude,codex`) y los plugins oficiales son alternativas, no pasos de esta guía: instalan integraciones adicionales que pueden duplicar MCP, skills y hooks. La convivencia de hooks con RTK y Context Mode y el ahorro real de tokens todavía no están medidos.
 
 ## Fuentes oficiales
 

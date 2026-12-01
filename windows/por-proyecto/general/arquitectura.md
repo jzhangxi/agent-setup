@@ -24,6 +24,6 @@ npx.cmd skills@latest add mattpocock/skills --skill improve-codebase-architectur
 
 Comprueba ambas en el [listado del repositorio](../../global/general.md#comprobar-las-skills-instaladas). Para probar la revisión, pide un informe sobre un módulo con `/improve-codebase-architecture` en Claude Code o `$improve-codebase-architecture` en Codex Desktop. Si eliges una propuesta para discutirla, la skill puede actualizar `GLOSSARY.md` o plantear un registro de decisión.
 
-Puedes usar [GitNexus](exploracion-codigo/exploracion-codigo.md) para seguir las llamadas y dependencias del área que quieras revisar. Para configurar el gestor de tickets y la ubicación de los documentos del dominio, consulta la [configuración por repositorio de Matt Pocock](https://github.com/mattpocock/skills#2-run-setup-matt-pocock-skills).
+Puedes usar [GitNexus](exploracion-codigo/gitnexus.md) para seguir las llamadas y dependencias del área que quieras revisar. Para configurar el gestor de tickets y la ubicación de los documentos del dominio, consulta la [configuración por repositorio de Matt Pocock](https://github.com/mattpocock/skills#2-run-setup-matt-pocock-skills).
 
 [Guía de revisión de arquitectura de Matt Pocock](https://github.com/mattpocock/skills/blob/main/docs/engineering/improve-codebase-architecture.md).
