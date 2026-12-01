@@ -4,6 +4,20 @@ Este repositorio documenta la configuración de Claude Code y Codex Desktop en W
 
 Consulta el [Índice de herramientas, fuentes oficiales y comprobaciones](windows/indice.md) para ver qué recursos cubre el repositorio y cómo comprobar su disponibilidad.
 
+## Ejecutar con un comando
+
+Con Git y Node.js 22.20 o posterior, abre PowerShell en la carpeta del proyecto y ejecuta:
+
+```powershell
+npx github:jzhangxi/agent-setup
+```
+
+El menú permite preparar el proyecto actual (Angular o ASP.NET, con Serena y GitNexus opcionales), preparar el PC (RTK y pasos para Claude Code), comprobar el estado o salir. Las opciones de preparación muestran el plan y piden confirmación.
+
+Vuelve a ejecutar el comando para obtener la versión de la rama por defecto desde GitHub. Fija una etiqueta con `npx "github:jzhangxi/agent-setup#<tag>"` para repetir la misma versión. El paquete se descarga en la caché de npm. [Documentación de npx](https://docs.npmjs.com/cli/npx/).
+
+Si PowerShell bloquea `npx.ps1`, usa `npx.cmd` en su lugar. Ante `EALLOWGIT` en npm 12 o posterior, usa `npx.cmd --allow-git=root github:jzhangxi/agent-setup`. [Configuración de Git en npm](https://docs.npmjs.com/cli/v12/using-npm/config/#allow-git).
+
 ## Clonar el repositorio
 
 Clona el repositorio desde PowerShell con Git instalado.

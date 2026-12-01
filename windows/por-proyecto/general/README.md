@@ -10,6 +10,8 @@ Instala las skills desde la raíz del repositorio y comprueba qué puede cargar 
 
 ## Setup para Angular y ASP.NET
 
+Puedes abrir el menú desde la carpeta del proyecto con la opción [Ejecutar con un comando](../../../README.md#ejecutar-con-un-comando).
+
 El [script de setup](../setup-proyecto.ps1) copia las skills comunes de arquitectura, depuración y calidad a `.agents/skills/` para Codex y a `.claude/skills/` para Claude Code. Las skills comunes incluyen `security-audit`. Angular añade `angular-developer`, `frontend-design`, `web-design-guidelines` e `impeccable`. ASP.NET usa solo las skills comunes. Instala los [plugins de .NET](../../global/dotnet.md) por usuario si los necesitas.
 
 Usa **CMD normal** con Git y Node.js 22.20.0 o posterior para [`skills@1.9.1`](https://registry.npmjs.org/skills/1.9.1), la versión predeterminada. Usa `-VersionCli` para elegir otra versión exacta y comprueba su requisito de Node.js. Adapta la ruta de los ejemplos a tu copia de `agent-setup`. Usa el script desde esa copia si activas Serena o GitNexus, porque necesita leer la plantilla de exploración junto al script.

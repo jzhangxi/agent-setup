@@ -1,0 +1,15 @@
+{
+  "name": "agent-setup",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": {
+    "agent-setup": "bin/agent-setup.mjs"
+  },
+  "engines": {
+    "node": ">=22.20"
+  },
+  "files": ["bin", "lib", "windows", "README.md"],
+  "scripts": {
+    "test": "node --test"
+  }
+}

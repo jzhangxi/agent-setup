@@ -211,7 +211,7 @@ Comprueba el plugin en `/plugin`. Abre una sesión nueva y comprueba la activaci
 En **PowerShell normal**, instala las skills y el hook `SessionStart` de Codex.
 
 ```powershell
-npx -y github:JuliusBrussee/caveman -- --only codex
+npx.cmd -y github:JuliusBrussee/caveman -- --only codex
 ```
 
 Si usas npm 12 o posterior y el comando devuelve `EALLOWGIT`, usa `npx.cmd --allow-git=root -y github:JuliusBrussee/caveman -- --only codex`. [Compatibilidad del instalador con npm](https://github.com/JuliusBrussee/caveman/blob/main/INSTALL.md#commands-by-agent).
