@@ -1,6 +1,17 @@
 # Exploración de código por repositorio
 
-Si el proyecto usa Serena o GitNexus, añade todo el contenido de [AGENTS.code-exploration.md](AGENTS.code-exploration.md) al `AGENTS.md` de su raíz junto a las demás instrucciones.
+Instala las CLI una vez por usuario y configura cada proyecto de forma independiente. Ejecuta primero el [setup por proyecto](../../setup-proyecto.ps1) para preparar los archivos de instrucciones y directorios de skills.
 
-- [Instalar Serena y conectarla a cada cliente](serena.md).
-- [Instalar GitNexus y comprobar el índice](exploracion-codigo.md).
+- [Serena: instalación, inicialización, onboarding, MCP y mantenimiento](serena.md).
+- [GitNexus: instalación, índice, seis skills estándar, MCP y embeddings opcionales](exploracion-codigo.md).
+
+Añade una sola vez el contenido de [AGENTS.code-exploration.md](AGENTS.code-exploration.md) al `AGENTS.md` del proyecto. Mantén `CLAUDE.md` importando ese archivo. GitNexus puede instalar sus skills sin reescribir los archivos de instrucciones con `analyze --skip-agents-md`; Serena usa instrucciones nativas del MCP. No instalamos hooks adicionales de estas dos herramientas por defecto.
+
+| Necesidad | Herramienta |
+| --- | --- |
+| Nombre de archivo o texto literal | Búsqueda nativa y RTK cuando proceda, respetando el contexto Serena activo. |
+| Símbolos, referencias, edición localizada | Serena. |
+| Arquitectura, dependencias, trazas e impacto transversal | GitNexus. |
+| Cambio que afecta varios módulos | GitNexus para delimitar; Serena para inspeccionar o editar con precisión. |
+
+Mantén un índice por checkout, comprueba que corresponde al proyecto abierto y evita consultas duplicadas. En TFVC, Git se usa solo localmente, sin configurar remotos ni subir cambios con Git. Los índices, cachés y memorias no deben añadirse indiscriminadamente al control de versiones.
