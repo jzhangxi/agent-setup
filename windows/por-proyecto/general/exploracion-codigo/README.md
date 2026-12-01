@@ -14,4 +14,4 @@ Añade una sola vez el contenido de [AGENTS.code-exploration.md](AGENTS.code-exp
 | Arquitectura, dependencias, trazas e impacto transversal | GitNexus. |
 | Cambio que afecta varios módulos | GitNexus para delimitar; Serena para inspeccionar o editar con precisión. |
 
-Mantén un índice por checkout, comprueba que corresponde al proyecto abierto y evita consultas duplicadas. En TFVC, Git se usa solo localmente, sin configurar remotos ni subir cambios con Git. Los índices, cachés y memorias no deben añadirse indiscriminadamente al control de versiones.
+Mantén un índice por checkout, comprueba que corresponde al proyecto abierto y evita consultas duplicadas. Para GitNexus, utiliza `gitnexus analyze --watch` en una terminal independiente por checkout durante el desarrollo; Serena mantiene su índice LSP sin watcher externo. No lances actualizaciones manuales de GitNexus mientras watch esté activo. En TFVC, Git se usa solo localmente, sin configurar remotos ni subir cambios con Git. Los índices, cachés y memorias no deben añadirse indiscriminadamente al control de versiones.

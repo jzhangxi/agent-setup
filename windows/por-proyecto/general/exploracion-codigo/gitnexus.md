@@ -27,7 +27,7 @@ Esto no elimina la CLI ni los índices. Si instalaste además un plugin o hooks 
 
 ## 2. Configuración por proyecto — repetir en cada repositorio
 
-Abre PowerShell en la raíz del checkout que vas a utilizar (no en la carpeta padre de varios proyectos). Ejecuta los pasos 2.1 a 2.4 en orden. No repitas el registro MCP ni la instalación de skills en cada sesión.
+Abre PowerShell en la raíz del checkout que vas a utilizar (no en la carpeta padre de varios proyectos). Ejecuta los pasos 2.1 a 2.4 en orden una sola vez. No repitas el registro MCP ni la instalación de skills en cada sesión. Durante el desarrollo, mantén activo el proceso watch descrito en el apartado 3.
 
 ### 2.1. Inicializar el índice e instalar las skills
 
@@ -114,22 +114,26 @@ El [catálogo estándar](https://github.com/abhigyanpatwari/GitNexus/blob/82007f
 
 En las consultas, vincula el repositorio/check-out correcto, utiliza resultados acotados, verifica la frescura y contrasta el código cuando sea necesario. No asumas que el grafo resuelve todos los enlaces dinámicos. No ejecutes una cadena completa de análisis para un cambio simple. La existencia de una skill no obliga a usarla.
 
-### Mantener actualizado el índice
+### Mantener actualizado el índice — watch (preferente)
 
-Desde la raíz del repositorio:
+Cada vez que empieces a trabajar en el repositorio, abre una terminal PowerShell independiente desde su raíz y ejecuta:
+
+```powershell
+gitnexus analyze --watch
+```
+
+Mantén esta terminal abierta mientras trabajes con Claude Code o Codex. Ejecuta un solo watch por checkout; ambos agentes consultan el mismo índice. Watch realiza una actualización inicial y actualizaciones incrementales ante cambios de archivos, sin regenerar las instrucciones ni las skills. Espera a que termine el refresco inicial antes de consultar el grafo.
+
+No combines `--watch` con `--index-only`, `--skip-agents-md` ni flags de embeddings explícitos. No ejecutes una segunda indexación mientras el watcher esté activo. Detén el proceso con Ctrl+C al terminar de trabajar.
+
+Si watch no está activo y necesitas actualizar un índice desfasado, usa la alternativa manual:
 
 ```powershell
 gitnexus status
 gitnexus analyze --index-only
 ```
 
-Actualiza cuando el grafo sea necesario y esté desfasado, especialmente tras cambios externos, cambios de rama o sincronizaciones de TFVC. Como alternativa, una terminal por repositorio puede ejecutar:
-
-```powershell
-gitnexus analyze --watch
-```
-
-El modo watch actualiza el índice inicial e incrementalmente sin regenerar las instrucciones ni las skills; **no admite** `--index-only`, `--skip-agents-md` ni flags de embeddings explícitos. Evita lanzar otra reconstrucción del mismo índice mientras watch esté trabajando. Detén el proceso con Ctrl+C cuando no lo necesites. No utilices auto-sync ni operaciones remotas para proyectos que usan Git solo localmente y TFVC para las subidas.
+No utilices auto-sync ni operaciones remotas en proyectos que usan Git solo localmente y TFVC para las subidas. Si watch falla o el índice no refleja los cambios, comprueba la salida de la terminal y el checkout antes de reiniciar o recurrir a la actualización manual.
 
 ### Embeddings locales (opcional)
 
@@ -147,7 +151,7 @@ gitnexus embeddings install --cuda
 gitnexus analyze --index-only --embeddings --embedding-device cuda
 ```
 
-No necesitas un proveedor de inferencia externo para este modo local. CUDA acelera los embeddings, no todo el grafo. Verifica los flags con `gitnexus analyze --help` y el dispositivo real en la salida de tu versión instalada; CUDA en Windows no está validado en este entorno. Para refrescar embeddings usa una ejecución puntual cuando sea necesario; watch no admite esos flags. No instales el runtime CUDA en todos los equipos por defecto.
+No necesitas un proveedor de inferencia externo para este modo local. CUDA acelera los embeddings, no todo el grafo. Verifica los flags con `gitnexus analyze --help` y el dispositivo real en la salida de tu versión instalada; CUDA en Windows no está validado en este entorno. Para refrescar embeddings con flags explícitos, detén watch antes de la ejecución puntual y vuelve a iniciarlo después; watch no admite esos flags. No instales el runtime CUDA en todos los equipos por defecto.
 
 La vía manual por proyecto es la recomendada. La instalación global completa (`gitnexus setup -c claude,codex`) y los plugins oficiales son alternativas, no pasos de esta guía: instalan integraciones adicionales que pueden duplicar MCP, skills y hooks. La convivencia de hooks con RTK y Context Mode y el ahorro real de tokens todavía no están medidos.
 
