@@ -12,11 +12,22 @@ Instala las skills desde la raíz del repositorio y comprueba qué puede cargar 
 
 El [script de setup](../setup-proyecto.ps1) copia las skills comunes de arquitectura, depuración y calidad a `.agents/skills/` para Codex y a `.claude/skills/` para Claude Code. Las skills comunes incluyen `security-audit`. Angular añade `angular-developer`, `frontend-design`, `web-design-guidelines` e `impeccable`. ASP.NET usa solo las skills comunes. Instala los [plugins de .NET](../../global/dotnet.md) por usuario si los necesitas.
 
-Usa PowerShell normal con Git y una versión de Node.js compatible con [la CLI de skills](https://github.com/vercel-labs/skills). Desde la raíz de este repositorio, indica la carpeta del proyecto que quieres preparar.
+Usa **CMD normal** con Git y una versión de Node.js compatible con [la CLI de skills](https://github.com/vercel-labs/skills). Copia el script `setup-proyecto.ps1` a tu carpeta de scripts o utiliza su ruta absoluta. En los ejemplos se utiliza `C:\Users\Jie\Documents\Dimaim\Scripts\setup-proyecto.ps1`; adapta esa ruta si guardas el instalador en otra ubicación.
 
-```powershell
-.\windows\por-proyecto\setup-proyecto.ps1 -Tipo Angular -RutaProyecto 'C:\Proyectos\MiAngular'
-.\windows\por-proyecto\setup-proyecto.ps1 -Tipo AspNet -RutaProyecto 'C:\Proyectos\MiAspNet'
+Abre CMD en la raíz del proyecto que quieres preparar y ejecuta únicamente el comando correspondiente a su tecnología.
+
+### Angular — Frontend
+
+```cmd
+powershell -NoProfile -ExecutionPolicy Bypass -File "C:\Users\Jie\Documents\Dimaim\Scripts\setup-proyecto.ps1" -Tipo Angular -RutaProyecto "."
 ```
 
-Añade `-WhatIf` para ver qué instalaría y qué archivos crearía o actualizaría. El script crea `AGENTS.md` con un encabezado si falta. Crea o actualiza `CLAUDE.md` con la referencia `@AGENTS.md` y conserva las instrucciones existentes. Escribe las reglas comunes en `AGENTS.md`. Si usas Serena o GitNexus, puedes añadir la [plantilla de exploración](exploracion-codigo/AGENTS.code-exploration.md) por separado.
+### ASP.NET — Backend
+
+```cmd
+powershell -NoProfile -ExecutionPolicy Bypass -File "C:\Users\Jie\Documents\Dimaim\Scripts\setup-proyecto.ps1" -Tipo AspNet -RutaProyecto "."
+```
+
+`-RutaProyecto "."` identifica el directorio actual de CMD, no la carpeta donde está el instalador. Ejecuta cada comando desde la raíz de su repositorio. `-ExecutionPolicy Bypass` se aplica al proceso de PowerShell iniciado por el comando, sin cambiar la política permanente del equipo.
+
+Añade `-WhatIf` al final del comando para ver qué instalaría y qué archivos crearía o actualizaría. El script crea `AGENTS.md` con un encabezado si falta. Crea o actualiza `CLAUDE.md` con la referencia `@AGENTS.md` y conserva las instrucciones existentes. Escribe las reglas comunes en `AGENTS.md`. Si usas Serena o GitNexus, puedes añadir la [plantilla de exploración](exploracion-codigo/AGENTS.code-exploration.md) por separado.
