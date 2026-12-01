@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
@@ -8,7 +9,7 @@ const cwd = resolve('proyecto con espacios & signos');
 const powershell = ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File'];
 const script = (path) => fileURLToPath(new URL('../windows/' + path, import.meta.url));
 
-function entorno({ tty = true, respuestas = [], resultados = [] } = {}) {
+function entorno({ tty = true, respuestas = [], resultados = [], ...inyecciones } = {}) {
   const llamadas = [];
   const salida = [];
   const pasos = [];
@@ -31,6 +32,7 @@ function entorno({ tty = true, respuestas = [], resultados = [] } = {}) {
       },
       close() {},
     }),
+    ...inyecciones,
   };
   return { llamadas, salida, pasos, ejecutar: (args) => main(args, opciones) };
 }
@@ -39,12 +41,15 @@ test('interpreta los flags y rechaza acciones o modificadores incompatibles', ()
   assert.deepEqual(parseFlags(['--proyecto', 'Angular', '--serena', '--gitnexus', '--plan', '--yes']), {
     accion: 'proyecto', tipo: 'Angular', serena: true, gitnexus: true, plan: true, yes: true,
   });
-  assert.equal(parseFlags(['--pc', '--plan']).accion, 'pc');
+  assert.equal(parseFlags(['--validar-claude']).accion, 'validar-claude');
+  assert.equal(parseFlags(['--validar-codex', '--home', cwd]).home, cwd);
   assert.equal(parseFlags(['--estado']).accion, 'estado');
   assert.equal(parseFlags(['--help']).accion, 'help');
   for (const args of [
-    ['--proyecto'], ['--proyecto', 'Otro'], ['--pc', '--estado'],
-    ['--pc', '--serena'], ['--estado', '--yes'], ['--foo'], ['--yes'],
+    ['--proyecto'], ['--proyecto', 'Otro'], ['--validar-claude', '--validar-codex'],
+    ['--validar-claude', '--plan'], ['--validar-codex', '--yes'], ['--estado', '--home', cwd],
+    ['--validar-claude', '--home'], ['--validar-codex', '--home='],
+    ['--pc'], ['--estado', '--yes'], ['--foo'], ['--yes'],
   ]) {
     assert.throws(() => parseFlags(args));
   }
@@ -69,25 +74,14 @@ test('las respuestas vacías dejan Serena y GitNexus desactivados y cancelan la 
   assert.deepEqual(e.llamadas[0][1].slice(5), ['-Tipo', 'Angular', '-RutaProyecto', cwd, '-WhatIf']);
 });
 
-test('el menú de PC avisa del requisito de administrador e imprime los comandos de Claude Code', async () => {
-  const e = entorno({ respuestas: ['2', 'no'] });
-  assert.equal(await e.ejecutar([]), 0);
-  assert.deepEqual(e.llamadas[0][1], [...powershell, script('global/install-rtk.ps1'), '-WhatIf']);
-  assert.equal(e.llamadas.length, 1);
-  for (const texto of ['administrador', '/plugin marketplace add openai/codex-plugin-cc',
-    '/plugin install codex@openai-codex', '/codex:setup', '/codex:setup --disable-review-gate']) {
-    assert.ok(e.salida.join('\n').includes(texto));
-  }
-});
-
-test('la opción 4 sale sin lanzar procesos', async () => {
-  const e = entorno({ respuestas: ['4'] });
+test('la opción 5 sale sin lanzar procesos', async () => {
+  const e = entorno({ respuestas: ['5'] });
   assert.equal(await e.ejecutar([]), 0);
   assert.equal(e.llamadas.length, 0);
 });
 
-test('la opción 3 consulta el estado y muestra los archivos de la carpeta actual', async () => {
-  const e = entorno({ respuestas: ['3'] });
+test('la opción 4 consulta el estado y muestra los archivos de la carpeta actual', async () => {
+  const e = entorno({ respuestas: ['4'] });
   assert.equal(await e.ejecutar([]), 0);
   assert.equal(e.llamadas.length, 1);
   assert.deepEqual(e.llamadas[0][1].slice(0, 3), ['-NoProfile', '-NonInteractive', '-Command']);
@@ -95,17 +89,15 @@ test('la opción 3 consulta el estado y muestra los archivos de la carpeta actua
 });
 
 test('sin TTY solo se admiten plan, estado o ayuda sin --yes', async () => {
-  for (const args of [[], ['--proyecto', 'Angular'], ['--pc']]) {
+  for (const args of [[], ['--proyecto', 'Angular']]) {
     const e = entorno({ tty: false });
     assert.notEqual(await e.ejecutar(args), 0);
     assert.deepEqual(e.pasos, []);
   }
-  for (const args of [['--plan', '--pc'], ['--plan', '--proyecto', 'Angular']]) {
-    const e = entorno({ tty: false });
-    assert.equal(await e.ejecutar(args), 0);
-    assert.deepEqual(e.pasos, ['spawn']);
-    assert.equal(e.llamadas[0][1].at(-1), '-WhatIf');
-  }
+  const plan = entorno({ tty: false });
+  assert.equal(await plan.ejecutar(['--plan', '--proyecto', 'Angular']), 0);
+  assert.deepEqual(plan.pasos, ['spawn']);
+  assert.equal(plan.llamadas[0][1].at(-1), '-WhatIf');
   const e = entorno({ tty: false });
   assert.equal(await e.ejecutar(['--help']), 0);
   assert.deepEqual(e.pasos, []);
@@ -114,26 +106,176 @@ test('sin TTY solo se admiten plan, estado o ayuda sin --yes', async () => {
 });
 
 test('--yes omite la confirmación y conserva el plan, incluso sin TTY', async () => {
-  for (const args of [['--pc'], ['--proyecto', 'Angular']]) {
-    const e = entorno({ tty: false });
-    assert.equal(await e.ejecutar([...args, '--yes']), 0);
-    assert.deepEqual(e.pasos, ['spawn', 'spawn']);
-    assert.deepEqual(e.llamadas[0][1], [...e.llamadas[1][1], '-WhatIf']);
-  }
+  const e = entorno({ tty: false });
+  assert.equal(await e.ejecutar(['--proyecto', 'Angular', '--yes']), 0);
+  assert.deepEqual(e.pasos, ['spawn', 'spawn']);
+  assert.deepEqual(e.llamadas[0][1], [...e.llamadas[1][1], '-WhatIf']);
 });
 
 test('un plan fallido impide aplicar aunque se indique --yes', async () => {
   const e = entorno({ resultados: [{ status: 7 }] });
-  assert.equal(await e.ejecutar(['--pc', '--yes']), 7);
+  assert.equal(await e.ejecutar(['--proyecto', 'Angular', '--yes']), 7);
   assert.equal(e.llamadas.length, 1);
 });
 
 test('--plan tiene prioridad sobre --yes y un fallo al aplicar conserva el código de salida', async () => {
   const plan = entorno({ tty: false });
-  assert.equal(await plan.ejecutar(['--pc', '--plan', '--yes']), 0);
+  assert.equal(await plan.ejecutar(['--proyecto', 'Angular', '--plan', '--yes']), 0);
   assert.equal(plan.llamadas.length, 1);
 
   const aplicacion = entorno({ tty: false, resultados: [{ status: 0 }, { status: 6 }] });
-  assert.equal(await aplicacion.ejecutar(['--pc', '--yes']), 6);
+  assert.equal(await aplicacion.ejecutar(['--proyecto', 'Angular', '--yes']), 6);
   assert.equal(aplicacion.llamadas.length, 2);
+});
+
+const home = resolve(cwd, 'home falso');
+const secreto = 'TOKEN_PRIVADO_NO_IMPRIMIR';
+const global = readFileSync(new URL('../AGENTS.global.md', import.meta.url), 'utf8');
+const instrucciones = `# Personal\n${secreto}\n\n${global.trim().replace(/ /g, '  ').replace(/\r?\n/g, '\r\n')}`;
+const hooks = (command) => [{ matcher: 'Bash', hooks: [{ type: 'command', command }] }];
+const rtk = hooks('"C:/Program Files/RTK/rtk.exe" hook claude');
+const pluginsDotnet = ['dotnet', 'dotnet-aspnetcore', 'dotnet-data', 'dotnet-test', 'dotnet-diag', 'dotnet-nuget']
+  .map((nombre) => `${nombre}@dotnet-agent-skills`);
+const pluginsClaude = ['caveman@caveman', 'context7@context7-marketplace', ...pluginsDotnet];
+const settings = {
+  secret: secreto,
+  hooks: { PreToolUse: rtk },
+  enabledPlugins: Object.fromEntries(pluginsClaude.map((id) => [id, true])),
+};
+const config = `[plugins."context7@context7-marketplace"]
+enabled = true
+[mcp_servers.otro.env]
+API_KEY = "${secreto}"`;
+const archivos = {
+  '.claude/CLAUDE.md': instrucciones,
+  '.claude/settings.json': JSON.stringify(settings),
+  '.claude/plugins/installed_plugins.json': JSON.stringify({
+    plugins: Object.fromEntries(pluginsClaude.map((id) => [id, [{
+      scope: 'user', installPath: resolve(home, '.claude/plugins/cache', id),
+    }]])),
+  }),
+  ...Object.fromEntries(pluginsClaude.map((id) => [`.claude/plugins/cache/${id}`, ''])),
+  '.claude/skills/find-skills/SKILL.md': secreto,
+  '.codex/AGENTS.md': instrucciones,
+  '.codex/auth.json': secreto,
+  '.codex/hooks.json': JSON.stringify({ hooks: {
+    PreToolUse: hooks('rtk.exe hook codex'),
+    SessionStart: hooks('node "C:/fake/caveman/codex-sessionstart.js"'),
+  } }),
+  '.codex/config.toml': config,
+  '.codex/plugins/cache/context7-marketplace/context7/1.0.2/.mcp.json': JSON.stringify({
+    mcpServers: { context7: { url: 'https://mcp.context7.com/mcp', secret: secreto } },
+  }),
+  ...Object.fromEntries(['caveman', 'find-skills', 'grill-me', 'grilling']
+    .map((skill) => [`.agents/skills/${skill}/SKILL.md`, secreto])),
+};
+const versiones = {
+  git: 'git version 2.50.0.windows.1',
+  node: 'v22.20.0',
+  'npx.cmd': '10.9.3',
+  claude: '2.1.42 (Claude Code)',
+  codex: 'codex-cli 0.123.0',
+  rtk: 'rtk 0.37.2',
+};
+
+function validacion({ files = archivos, versions = versiones, ...opciones } = {}) {
+  const rutas = new Map(Object.entries(files).map(([nombre, contenido]) => [resolve(home, nombre), contenido]));
+  const procesos = [];
+  return {
+    procesos,
+    ...entorno({
+      tty: false,
+      home,
+      ...opciones,
+      fs: Object.freeze({
+        existsSync: (ruta) => rutas.has(ruta),
+        readFileSync(ruta) {
+          if (ruta instanceof URL) return readFileSync(ruta, 'utf8');
+          assert.ok(ruta.startsWith(home));
+          if (!rutas.has(ruta)) throw new Error(secreto);
+          return rutas.get(ruta);
+        },
+        readdirSync(ruta) {
+          assert.equal(ruta, resolve(home, '.codex/plugins/cache/context7-marketplace/context7'));
+          return ['1.0.2'];
+        },
+      }),
+      spawn(exe, args, opts) {
+        procesos.push([exe, args, opts]);
+        const comando = args.at(-1);
+        const key = comando.match(/^& '(\S+)' '--version'/)?.[1];
+        const stdout = versions[key];
+        return { status: stdout ? 0 : 1, stdout: stdout ? `${stdout}\n${secreto}` : secreto, stderr: secreto };
+      },
+    }),
+  };
+}
+
+for (const [agente, opcion, probes] of [
+  ['Claude', '2', ['git', 'node', 'npx.cmd', 'claude', 'rtk']],
+  ['Codex', '3', ['codex', 'rtk']],
+]) {
+  const flag = `--validar-${agente.toLowerCase()}`;
+
+  test(`${agente} valida la configuración en solo lectura y oculta secretos`, async () => {
+    const e = validacion();
+    assert.equal(await e.ejecutar([flag, '--home', home]), 0);
+    assert.equal(e.salida.length, agente === 'Claude' ? 16 : 10);
+    const avisos = e.salida.filter((linea) => /^AVISO /.test(linea));
+    assert.equal(avisos.length, 0);
+    assert.ok(e.salida.every((linea) => /^(OK|AVISO) .+file:\/\//.test(linea)));
+    assert.ok(!e.salida.join('\n').includes(secreto));
+    assert.deepEqual(e.procesos.map(([, args]) => args.at(-1)),
+      probes.map((probe) => `& '${probe}' '--version'; exit $LASTEXITCODE`));
+    assert.ok(e.procesos.every(([exe, , opts]) => exe === 'powershell.exe' &&
+      opts.shell === false && opts.stdio.join(',') === 'ignore,pipe,pipe'));
+  });
+
+  test(`${agente} informa faltas y oculta errores de configuración y procesos`, async () => {
+    const e = validacion({
+      versions: { ...versiones, node: 'v22.19.9', rtk: 'rtk 0.37.1', codex: '' },
+      files: { ...archivos, '.claude/settings.json': `{${secreto}`, '.codex/hooks.json': `{${secreto}`,
+        '.codex/config.toml': config.replace('enabled = true', 'enabled = false') },
+    });
+    assert.equal(await e.ejecutar([flag, '--home', home]), 1);
+    for (const nombre of agente === 'Claude' ? ['Node.js', 'RTK', 'Hook RTK', 'Caveman', 'Context7']
+      : ['Codex CLI', 'Hook RTK', 'Caveman', 'Context7 MCP']) {
+      assert.ok(e.salida.some((linea) => linea.startsWith(`FALTA ${nombre} `)), nombre);
+    }
+    assert.ok(!e.salida.join('\n').includes(secreto));
+  });
+
+  test(`la opción ${opcion} valida ${agente} con un home sin .claude`, async () => {
+    const e = validacion({
+      tty: true, respuestas: [opcion],
+      files: Object.fromEntries(Object.entries(archivos).filter(([ruta]) => !ruta.startsWith('.claude/'))),
+    });
+    assert.equal(await e.ejecutar([]), agente === 'Claude' ? 1 : 0);
+    assert.match(e.salida[0], /2\) Validar Claude Code\n3\) Validar Codex\n4\) Comprobar estado\n5\) Salir/);
+    assert.deepEqual(e.pasos, ['Elige una opción [1-5]: ']);
+    assert.equal(e.salida.some((linea) => linea.startsWith('FALTA Instrucciones globales ')), agente === 'Claude');
+  });
+}
+
+test('Claude avisa de plugins .NET opcionales sin cambiar el código de salida', async () => {
+  const e = validacion({ files: {
+    ...archivos, '.claude/settings.json': JSON.stringify({
+      ...settings, enabledPlugins: { ...settings.enabledPlugins, [pluginsDotnet[0]]: false },
+    }),
+  } });
+  assert.equal(await e.ejecutar(['--validar-claude']), 0);
+  assert.equal(e.salida.filter((linea) => linea.startsWith('AVISO ')).length, 1);
+  assert.match(e.salida.find((linea) => linea.startsWith('AVISO ')), /dotnet@dotnet-agent-skills/);
+});
+
+test('Codex distingue un MCP directo habilitado de una entrada comentada o deshabilitada', async () => {
+  for (const [toml, codigo] of [
+    [`[mcp_servers."context7"] # servidor\nurl = "https://mcp.context7.com/mcp" # comentario`, 0],
+    [`# [mcp_servers.context7]\nurl = "https://mcp.context7.com/mcp"`, 1],
+    [`[mcp_servers.context7]\nurl = "https://mcp.context7.com/mcp"\nenabled = false`, 1],
+    [`[otro]\ntexto = """\n[mcp_servers.context7]\nurl = 'https://mcp.context7.com/mcp'\n"""`, 1],
+  ]) {
+    const e = validacion({ files: { ...archivos, '.codex/config.toml': toml } });
+    assert.equal(await e.ejecutar(['--validar-codex']), codigo);
+  }
 });

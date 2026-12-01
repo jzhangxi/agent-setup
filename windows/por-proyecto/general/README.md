@@ -10,7 +10,7 @@ Instala las skills desde la raíz del repositorio y comprueba qué puede cargar 
 
 ## Setup para Angular y ASP.NET
 
-Puedes abrir el menú desde la carpeta del proyecto con la opción [Ejecutar con un comando](../../../README.md#ejecutar-con-un-comando).
+Desde la carpeta del proyecto, abre el menú y elige `1) Preparar el proyecto de la carpeta actual`. [Ejecutar con un comando](../../../README.md#ejecutar-con-un-comando).
 
 El [script de setup](../setup-proyecto.ps1) copia las skills comunes de arquitectura, depuración y calidad a `.agents/skills/` para Codex y a `.claude/skills/` para Claude Code. Las skills comunes incluyen `security-audit`. Angular añade `angular-developer`, `frontend-design`, `web-design-guidelines` e `impeccable`. ASP.NET usa solo las skills comunes. Instala los [plugins de .NET](../../global/dotnet.md) por usuario si los necesitas.
 

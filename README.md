@@ -12,7 +12,11 @@ Con Git y Node.js 22.20 o posterior, abre PowerShell en la carpeta del proyecto 
 npx github:jzhangxi/agent-setup
 ```
 
-El menú permite preparar el proyecto actual (Angular o ASP.NET, con Serena y GitNexus opcionales), preparar el PC (RTK y pasos para Claude Code), comprobar el estado o salir. Las opciones de preparación muestran el plan y piden confirmación.
+El menú permite preparar el proyecto actual (Angular o ASP.NET, con Serena y GitNexus opcionales), validar Claude Code, validar Codex, comprobar el estado de la carpeta actual o salir. La preparación del proyecto muestra el plan y pide confirmación.
+
+Las dos validaciones del PC son de solo lectura y también funcionan sin menú con `--validar-claude` o `--validar-codex`. Cada comprobación muestra `OK`, `AVISO` o `FALTA` y enlaza su guía. El código de salida es 1 si hay alguna falta y 0 en los demás casos. Usa `--home <dir>` para comprobar otro directorio de usuario.
+
+La validación de hooks y de Context7 comprueba su configuración local. Las guías indican cómo probarlos en una sesión del cliente. El estado de la sesión de Codex aparece como `AVISO` porque la consulta del CLI puede escribir en el directorio de usuario.
 
 Vuelve a ejecutar el comando para obtener la versión de la rama por defecto desde GitHub. Fija una etiqueta con `npx "github:jzhangxi/agent-setup#<tag>"` para repetir la misma versión. El paquete se descarga en la caché de npm. [Documentación de npx](https://docs.npmjs.com/cli/npx/).
 
@@ -32,15 +36,13 @@ cd agent-setup
 1. Comprueba los requisitos compartidos y sigue la [configuración general de los clientes que uses](windows/global/general.md).
 2. [Instala y verifica RTK](windows/global/ahorro-contexto.md#rtk) en ese PC.
 3. [Instala y verifica Caveman](windows/global/ahorro-contexto.md#caveman) en los clientes que uses.
-4. Si utilizas ambos clientes, configura la [delegación de Claude Code a Codex](windows/global/delegacion.md).
-5. Abre el proyecto en tu cliente y añade las herramientas que requiera su tecnología o su flujo de trabajo.
+4. Abre el proyecto en tu cliente y añade las herramientas que requiera su tecnología o su flujo de trabajo.
 
 ## Herramientas globales
 
 Configúralas una vez en el equipo o en tu cuenta de Windows, según indique cada guía. Sirven para trabajar en distintos proyectos.
 
 - [Configuración general](windows/global/general.md)
-- [Delegación entre Claude Code y Codex](windows/global/delegacion.md)
 - [Planificación y decisiones](windows/global/planificacion.md)
 - [Documentación técnica con Context7](windows/global/documentacion-tecnica.md)
 - [Instalación de plugins de .NET](windows/global/dotnet.md)
