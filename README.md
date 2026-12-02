@@ -16,11 +16,10 @@ El menú permite preparar el proyecto actual (Angular o ASP.NET, con Serena y Gi
 
 Las dos validaciones del PC son de solo lectura y también funcionan sin menú con `--validar-claude` o `--validar-codex`. Cada comprobación muestra `OK`, `AVISO` o `FALTA` y enlaza su guía. El código de salida es 1 si hay alguna falta y 0 en los demás casos. Usa `--home <dir>` para comprobar otro directorio de usuario.
 
-Los validadores localizan `npx.cmd`, Claude Code y Codex en `PATH` sin ejecutarlos. Para la sesión de Codex solo comprueban si existe el archivo `~/.codex/auth.json`. Si falta, muestran un aviso para iniciar sesión. La validez de las credenciales queda sin comprobar.
-
-Ambos validadores comprueban Git, Node.js, `npx.cmd`, las skills `find-skills`, `grill-me` y `grilling`, y el plugin Superpowers. Los seis plugins de .NET son opcionales en ambos clientes. En Codex, compruébalos en la app si el validador no encuentra una entrada habilitada en la configuración local. [Guía de .NET](windows/global/dotnet.md#codex).
-
-Cada validador revisa las instrucciones globales y la configuración local de los hooks, Caveman y Context7 de su cliente. Las guías indican cómo probarlos en una sesión.
+- **Ambos** consultan con `--version` Git, Node.js (mínimo 22.20.0), `npx.cmd`, `npm.cmd` y RTK (mínimo 0.37.2). También revisan el hook de RTK, las instrucciones globales y las skills `find-skills`, `grill-me` y `grilling`. Las versiones preliminares quedan fuera de los mínimos.
+- **Claude Code** consulta la versión de su CLI y revisa la instalación y habilitación de Caveman, Context7, Superpowers y, como comprobaciones opcionales, Context Mode y los seis plugins de .NET.
+- **Codex** consulta la versión de su CLI, comprueba la existencia de `~/.codex/auth.json` y revisa Caveman con su hook, Context7 MCP y los seis plugins opcionales de .NET. Busca archivos de Superpowers en `~/.codex/plugins/cache/*/superpowers` y comprueba la presencia opcional de `~/.codex/plugins/cache/context-mode`.
+- **Avisos y comprobaciones manuales**. Ambos consultan la versión de `ccusage` y de la CLI de Context Mode, avisan si Node.js es inferior a 24.15.0 para Context Mode y remiten a `npx.cmd skills@latest list`. Codex remite a la app para confirmar que Desktop esté instalado y a `context-mode doctor` para comprobar la confianza de los hooks. Los comandos de comprobación manual quedan a cargo del usuario.
 
 Vuelve a ejecutar el comando para obtener la versión de la rama por defecto desde GitHub. Fija una etiqueta con `npx "github:jzhangxi/agent-setup#<tag>"` para repetir la misma versión. El paquete se descarga en la caché de npm. [Documentación de npx](https://docs.npmjs.com/cli/npx/).
 
