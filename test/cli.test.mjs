@@ -10,13 +10,21 @@ const cwd = resolve('proyecto con espacios & signos');
 const powershell = ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File'];
 const script = (path) => fileURLToPath(new URL('../windows/' + path, import.meta.url));
 
-function entorno({ tty = true, respuestas = [], resultados = [], ...inyecciones } = {}) {
+function comprobacion(salida, estado, nombre) {
+  const lineas = salida.join('\n').split('\n');
+  const prefijo = `[${estado}] `.padEnd(8);
+  const indice = lineas.findIndex((linea) => linea.startsWith(prefijo + nombre + ' '));
+  if (indice !== -1) return lineas.slice(indice, indice + 2).join('\n');
+}
+
+function entorno({ tty = true, respuestas = [], resultados = [], env = { TERM: 'xterm' }, ...inyecciones } = {}) {
   const llamadas = [];
   const salida = [];
   const pasos = [];
   const opciones = {
     cwd,
     tty,
+    env,
     print: (mensaje) => salida.push(mensaje),
     error: (mensaje) => salida.push(mensaje),
     spawn: (...args) => {
@@ -51,6 +59,7 @@ test('interpreta los flags y rechaza acciones o modificadores incompatibles', ()
     ['--validar-claude', '--plan'], ['--validar-codex', '--yes'], ['--estado', '--home', cwd],
     ['--validar-claude', '--home'], ['--validar-codex', '--home='],
     ['--pc'], ['--estado', '--yes'], ['--foo'], ['--yes'],
+    ['--help', '--ascii'], ['--proyecto', 'Angular', '--json'],
   ]) {
     assert.throws(() => parseFlags(args));
   }
@@ -82,11 +91,29 @@ test('la opción 5 sale sin lanzar procesos', async () => {
 });
 
 test('la opción 4 consulta el estado y muestra los archivos de la carpeta actual', async () => {
-  const e = entorno({ respuestas: ['4'] });
+  const e = entorno({ respuestas: ['4'], env: { TERM: 'dumb' },
+    resultados: [{ status: 0, stdout: 'node: 24.15.0\ngit-root: no' }],
+    fs: { existsSync: () => false },
+  });
   assert.equal(await e.ejecutar([]), 0);
   assert.equal(e.llamadas.length, 1);
   assert.deepEqual(e.llamadas[0][1].slice(0, 3), ['-NoProfile', '-NonInteractive', '-Command']);
-  assert.ok(e.salida.includes('AGENTS.md: ausente'));
+  assert.match(comprobacion(e.salida, 'OK', 'node'), /24\.15\.0/);
+  assert.match(comprobacion(e.salida, 'AVISO', 'AGENTS.md'), /ausente/);
+});
+
+test('--estado comparte el formato JSON y conserva el código de PowerShell', async () => {
+  const e = entorno({
+    tty: false,
+    fs: { existsSync: (ruta) => ruta === resolve(cwd, 'AGENTS.md') },
+    resultados: [{ status: 7, stdout: `git: 2.50.0\nclaude: ${secreto}\ngit-root: no`, stderr: secreto }],
+  });
+  assert.equal(await e.ejecutar(['--estado', '--json']), 7);
+  const informe = JSON.parse(e.salida.join('\n'));
+  assert.equal(informe.carpeta, cwd);
+  assert.equal(informe.codigoSalida, 7);
+  assert.ok(informe.comprobaciones.some(({ nombre, estado }) => nombre === 'AGENTS.md' && estado === 'OK'));
+  assert.ok(!e.salida.join('\n').includes(secreto));
 });
 
 test('sin TTY solo se admiten plan, estado o ayuda sin --yes', async () => {
@@ -249,22 +276,21 @@ for (const [agente, opcion, cli, probe] of [
   test(`${agente} valida la configuración en solo lectura y oculta secretos`, async () => {
     const e = validacion();
     assert.equal(await e.ejecutar([flag, '--home', home]), 0);
-    assert.ok(e.salida.every((linea) => /^(OK|AVISO) .+file:\/\//.test(linea)));
+    assert.doesNotMatch(e.salida.join('\n'), /file:\/\//);
     for (const nombre of ['Git', 'Node.js', 'npx.cmd', 'grill-me', 'grilling', 'Superpowers', ...pluginsDotnet]) {
-      assert.ok(e.salida.some((linea) => linea.startsWith(`OK ${nombre} `)), nombre);
+      assert.ok(comprobacion(e.salida, 'OK', nombre), nombre);
     }
     for (const [nombre, version] of [['npx.cmd', '11.6.1'], ['npm.cmd', '11.6.1'],
       [cli, agente === 'Claude' ? '2.1.0' : '0.100.0'], ['ccusage', '18.0.0'], ['Context Mode CLI', '2.2.4']]) {
-      assert.ok(e.salida.some((linea) => linea.startsWith(`OK ${nombre} — ${version}. `)), nombre);
+      assert.ok(comprobacion(e.salida, 'OK', nombre)?.split('\n')[0].endsWith(version), nombre);
     }
-    assert.ok(e.salida.some((linea) => linea.startsWith('OK Context Mode plugin ')));
-    assert.ok(e.salida.some((linea) => linea.startsWith('OK Node.js para Context Mode ')));
-    assert.match(e.salida.find((linea) => linea.startsWith('AVISO CLI de skills ')), /npx\.cmd skills@latest list/);
+    assert.ok(comprobacion(e.salida, 'OK', 'Context Mode plugin'));
+    assert.ok(comprobacion(e.salida, 'OK', 'Node.js para Context Mode'));
+    assert.match(comprobacion(e.salida, 'AVISO', 'CLI de skills'), /npx\.cmd skills@latest list/);
     if (agente === 'Codex') {
-      assert.match(e.salida.find((linea) => linea.startsWith('AVISO Hooks de Context Mode ')), /ejecuta context-mode doctor/);
-      assert.match(e.salida.find((linea) => linea.startsWith('AVISO Codex Desktop ')), /no verificable por CLI: comprueba que la app esté instalada/);
-      assert.match(e.salida.find((linea) => linea.startsWith('OK Sesión de Codex ')),
-        /credenciales presentes \(validez no comprobada: codex login status escribe en disco\)/);
+      assert.match(comprobacion(e.salida, 'AVISO', 'Hooks de Context Mode'), /ejecuta context-mode doctor/);
+      assert.match(comprobacion(e.salida, 'AVISO', 'Codex Desktop'), /Comprueba que la app esté instalada/);
+      assert.match(comprobacion(e.salida, 'OK', 'Sesión de Codex'), /Credenciales presentes \(sin validar\)/);
       assert.ok(!e.lecturas.includes(resolve(home, '.codex/auth.json')));
     }
     assert.ok(!e.salida.join('\n').includes(secreto));
@@ -287,7 +313,7 @@ for (const [agente, opcion, cli, probe] of [
     assert.equal(await e.ejecutar([flag, '--home', home]), 1);
     const contexto = agente === 'Claude' ? 'Context7' : 'Context7 MCP';
     for (const nombre of ['Node.js', 'npx.cmd', 'npm.cmd', 'Superpowers', 'RTK', 'Hook RTK', 'Caveman', cli, contexto]) {
-      assert.ok(e.salida.some((linea) => linea.startsWith(`FALTA ${nombre} `)), nombre);
+      assert.ok(comprobacion(e.salida, 'FALTA', nombre), nombre);
     }
     assert.ok(!e.salida.join('\n').includes(secreto));
   });
@@ -302,7 +328,7 @@ for (const [agente, opcion, cli, probe] of [
     } });
     assert.equal(await e.ejecutar([flag]), 0);
     for (const nombre of ['Context Mode CLI', 'Context Mode plugin', 'ccusage', 'Node.js para Context Mode']) {
-      assert.ok(e.salida.some((linea) => linea.startsWith(`AVISO ${nombre} — `)), nombre);
+      assert.ok(comprobacion(e.salida, 'AVISO', nombre), nombre);
     }
   });
 
@@ -310,19 +336,19 @@ for (const [agente, opcion, cli, probe] of [
     const e = validacion({ versions: { ...versiones, 'node.exe': 'v22.20.0-rc.1', 'rtk.exe': 'rtk 0.37.2-beta' } });
     assert.equal(await e.ejecutar([flag]), 1);
     for (const nombre of ['Node.js', 'RTK']) {
-      assert.ok(e.salida.some((linea) => linea.startsWith(`FALTA ${nombre} — `)), nombre);
+      assert.ok(comprobacion(e.salida, 'FALTA', nombre), nombre);
     }
   });
 
   test(`la opción ${opcion} valida ${agente} con un home sin .claude`, async () => {
     const e = validacion({
-      tty: true, respuestas: [opcion],
+      tty: true, respuestas: [opcion], env: { TERM: 'dumb' },
       files: Object.fromEntries(Object.entries(archivos).filter(([ruta]) => !ruta.startsWith('.claude/'))),
     });
     assert.equal(await e.ejecutar([]), agente === 'Claude' ? 1 : 0);
-    assert.match(e.salida[0], /2\) Validar Claude Code\n3\) Validar Codex\n4\) Comprobar estado\n5\) Salir/);
+    assert.match(e.salida[0], /^Agent Setup\n\n1\) .+\n2\) Validar Claude Code .+\n3\) Validar Codex .+\n4\) Comprobar estado .+\n5\) Salir/m);
     assert.deepEqual(e.pasos, ['Elige una opción [1-5]: ']);
-    assert.equal(e.salida.some((linea) => linea.startsWith('FALTA Instrucciones globales ')), agente === 'Claude');
+    assert.equal(Boolean(comprobacion(e.salida, 'FALTA', 'Instrucciones globales')), agente === 'Claude');
   });
 }
 
@@ -331,7 +357,7 @@ test('Codex avisa si faltan las credenciales sin leerlas ni cambiar el código d
   delete files['.codex/auth.json'];
   const e = validacion({ files });
   assert.equal(await e.ejecutar(['--validar-codex']), 0);
-  assert.match(e.salida.find((linea) => linea.startsWith('AVISO Sesión de Codex ')), /inicia sesión con codex login/);
+  assert.match(comprobacion(e.salida, 'AVISO', 'Sesión de Codex'), /Inicia sesión con codex login/);
   assert.ok(!e.lecturas.includes(resolve(home, '.codex/auth.json')));
 });
 
@@ -342,7 +368,7 @@ test('Claude avisa de plugins .NET opcionales sin cambiar el código de salida',
     }),
   } });
   assert.equal(await e.ejecutar(['--validar-claude']), 0);
-  assert.equal(e.salida.filter((linea) => linea.startsWith('AVISO dotnet@dotnet-agent-skills ')).length, 1);
+  assert.ok(comprobacion(e.salida, 'AVISO', pluginsDotnet[0]));
 });
 
 test('Codex avisa de plugins .NET ausentes o deshabilitados y remite a la app', async () => {
@@ -354,10 +380,9 @@ test('Codex avisa de plugins .NET ausentes o deshabilitados y remite a la app', 
   ].join('\n');
   const e = validacion({ files: { ...archivos, '.codex/config.toml': toml } });
   assert.equal(await e.ejecutar(['--validar-codex']), 0);
-  const avisos = e.salida.filter((linea) => /^AVISO \S+@dotnet-agent-skills /.test(linea));
-  assert.equal(avisos.length, 2);
+  assert.equal(pluginsDotnet.filter((id) => comprobacion(e.salida, 'AVISO', id)).length, 2);
   for (const id of [ausente, deshabilitado]) {
-    assert.match(avisos.find((linea) => linea.startsWith(`AVISO ${id} `)), /comprueba en la app/i);
+    assert.match(comprobacion(e.salida, 'AVISO', id), /comprueba en la app/i);
   }
 });
 
@@ -367,7 +392,7 @@ test('Codex exige archivos en la caché de Superpowers aunque figure habilitado 
   for (const cacheVacia of [{}, { [`${superpowersCache}/1.0.0/skills`]: null }]) {
     const e = validacion({ files: { ...files, ...cacheVacia } });
     assert.equal(await e.ejecutar(['--validar-codex']), 1);
-    assert.ok(e.salida.some((linea) => linea.startsWith('FALTA Superpowers ')));
+    assert.ok(comprobacion(e.salida, 'FALTA', 'Superpowers'));
   }
 });
 
@@ -381,4 +406,51 @@ test('Codex distingue un MCP directo habilitado de una entrada comentada o desha
     const e = validacion({ files: { ...archivos, '.codex/config.toml': toml } });
     assert.equal(await e.ejecutar(['--validar-codex']), codigo);
   }
+});
+
+test('el informe alinea los detalles y deja las guías debajo de los avisos', async () => {
+  const e = validacion();
+  assert.equal(await e.ejecutar(['--validar-claude']), 0);
+  const salida = e.salida.join('\n');
+  assert.ok(salida.includes(`Validación de Claude Code\nCarpeta: ${cwd}\nHome: ${home}`));
+  assert.match(salida, /^Requisitos comunes\n\[OK\] +Git +2\.50\.0\n\[OK\] +Node\.js +24\.15\.0$/m);
+  assert.match(salida, /^\[AVISO\] CLI de skills +[^\n]+\n {8}-> Comprueba con npx\.cmd skills@latest list \(windows\/global\/general\.md#comprobar-las-skills-instaladas\)$/m);
+  assert.match(salida, /^24 correctas, 1 avisos, 0 faltas\n\nQué hacer\n1\. CLI de skills - Comprueba con npx\.cmd skills@latest list$/m);
+  assert.doesNotMatch(salida, /\x1b|file:\/\/|✔|⚠|✘|→/);
+});
+
+test('la consola compatible usa símbolos y color, con controles independientes', async () => {
+  for (const [env, flags, simbolo, color] of [
+    [{ WT_SESSION: 'terminal' }, [], /✔ OK/, true],
+    [{ WT_SESSION: 'terminal', NO_COLOR: '' }, [], /⚠ AVISO/, false],
+    [{ WT_SESSION: 'terminal' }, ['--ascii'], /\[OK\]/, true],
+  ]) {
+    const e = validacion({ tty: true, env });
+    assert.equal(await e.ejecutar(['--validar-codex', ...flags]), 0);
+    const salida = e.salida.join('\n');
+    assert.match(salida, simbolo);
+    assert.equal(salida.includes('\x1b['), color);
+    if (flags.includes('--ascii')) assert.doesNotMatch(salida, /✔|⚠|✘|→/);
+    else assert.match(salida, /^ {8}→ /m);
+  }
+});
+
+test('--json entrega datos sin color ni secretos y mantiene el código de salida', async () => {
+  const e = validacion({ tty: true, env: { WT_SESSION: 'terminal' },
+    versions: { ...versiones, codex: undefined } });
+  assert.equal(await e.ejecutar(['--validar-codex', '--json']), 1);
+  const salida = e.salida.join('\n');
+  const informe = JSON.parse(salida);
+  assert.equal(informe.home, home);
+  assert.equal(informe.codigoSalida, 1);
+  assert.equal(informe.resumen.faltas, 1);
+  assert.deepEqual(informe.comprobaciones.find(({ nombre }) => nombre === 'Git'), {
+    seccion: 'Requisitos comunes', nombre: 'Git', estado: 'OK', detalle: '2.50.0', ayuda: null, guia: null,
+  });
+  assert.deepEqual(informe.comprobaciones.find(({ nombre }) => nombre === 'Codex CLI'), {
+    seccion: 'Codex', nombre: 'Codex CLI', estado: 'FALTA', detalle: 'Versión no detectada',
+    ayuda: 'Consulta la instalación de Codex CLI', guia: 'windows/global/general.md#codex',
+  });
+  assert.doesNotMatch(salida, /\x1b|\\u001b|file:\/\//i);
+  assert.ok(!salida.includes(secreto));
 });
