@@ -44,7 +44,7 @@ codex plugin add dotnet-diag@dotnet-agent-skills
 codex plugin add dotnet-nuget@dotnet-agent-skills
 ```
 
-Si ya instalaste los plugins desde **Plugins** en Codex Desktop, compruébalos directamente en la app.
+El validador de Codex lee las entradas de `dotnet-agent-skills` en `~/.codex/config.toml`. Si un plugin opcional no figura como habilitado, muestra un aviso y remite a **Plugins** en Codex Desktop para comprobar su estado en la app.
 
 ## Verificar en Codex Desktop
 

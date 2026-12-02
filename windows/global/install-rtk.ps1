@@ -1,4 +1,27 @@
-﻿$ErrorActionPreference = 'Stop'
+﻿[CmdletBinding(SupportsShouldProcess)]
+param(
+    [ValidatePattern('^v\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$')]
+    [string]$Version = 'v1.3.0',
+
+    [ValidatePattern('^[0-9A-Fa-f]{64}$')]
+    [string]$Sha256
+)
+
+$ErrorActionPreference = 'Stop'
+if (!$Sha256) {
+    if ($Version -cne 'v1.3.0') {
+        throw 'Indica -Sha256 con el hash oficial del ZIP para la versión elegida.'
+    }
+
+    # SHA-256 publicado por GitHub para rtk-x86_64-pc-windows-msvc.zip de v1.3.0.
+    $Sha256 = '350863b6a2ad31f6a359b4ce63a644e3fe859be6fd070dd0ea971b2bd4c0b971'
+}
+
+$rtkDir = Join-Path $env:ProgramFiles 'RTK'
+$rtkExe = Join-Path $rtkDir 'rtk.exe'
+if (!$PSCmdlet.ShouldProcess($rtkDir, "Verificar RTK $Version, instalarlo y registrar el Path del sistema")) {
+    return
+}
 
 $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
 try {
@@ -10,40 +33,41 @@ try {
     $identity.Dispose()
 }
 
-$rtkDir = 'C:\Program Files\RTK'
-$rtkExe = Join-Path $rtkDir 'rtk.exe'
-if (Test-Path -LiteralPath $rtkExe) {
-    throw "Ya existe $rtkExe. Si quieres reemplazarlo, renómbralo como respaldo y vuelve a ejecutar el instalador."
+foreach ($destino in $rtkDir, $rtkExe) {
+    $elemento = Get-Item -LiteralPath $destino -Force -ErrorAction SilentlyContinue
+    if ($elemento.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+        throw "Destino rechazado por enlace o punto de reanálisis: $destino"
+    }
 }
 
 $tempRoot = (Resolve-Path -LiteralPath $env:TEMP).ProviderPath
 $rtkTemp = Join-Path $tempRoot ('rtk-install-' + [guid]::NewGuid())
+$nombreZip = 'rtk-x86_64-pc-windows-msvc.zip'
+$uri = "https://github.com/rtk-ai/rtk/releases/download/$Version/$nombreZip"
 
-$release = Invoke-RestMethod 'https://api.github.com/repos/rtk-ai/rtk/releases/latest'
-$asset = $release.assets |
-    Where-Object name -eq 'rtk-x86_64-pc-windows-msvc.zip' |
-    Select-Object -First 1
-
-if (-not $asset) {
-    throw "No se encontró el ZIP oficial de Windows x64 en $($release.tag_name)."
-}
-
-New-Item -ItemType Directory -Path $rtkTemp | Out-Null
-
+New-Item -ItemType Directory -Path $rtkTemp -Confirm:$false | Out-Null
 try {
-    $zip = Join-Path $rtkTemp $asset.name
-    Invoke-WebRequest -UseBasicParsing -Uri $asset.browser_download_url -OutFile $zip
-    Expand-Archive -LiteralPath $zip -DestinationPath (Join-Path $rtkTemp 'expanded')
+    $zip = Join-Path $rtkTemp $nombreZip
+    Invoke-WebRequest -UseBasicParsing -Uri $uri -OutFile $zip
+    if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $Sha256) {
+        throw "El SHA-256 de $nombreZip no coincide con el esperado para RTK $Version."
+    }
 
+    Expand-Archive -LiteralPath $zip -DestinationPath (Join-Path $rtkTemp 'expanded')
     $exe = Get-ChildItem (Join-Path $rtkTemp 'expanded') -Filter 'rtk.exe' -File -Recurse |
         Select-Object -First 1
     if (-not $exe) { throw 'El ZIP no contiene rtk.exe.' }
 
-    & $exe.FullName --version
-    if ($LASTEXITCODE -ne 0) { throw 'Falló la comprobación de la versión del ejecutable extraído.' }
-
-    New-Item -ItemType Directory -Path $rtkDir -Force | Out-Null
-    [IO.File]::Copy($exe.FullName, $rtkExe, $false)
+    if (Test-Path -LiteralPath $rtkExe) {
+        if (!(Test-Path -LiteralPath $rtkExe -PathType Leaf) -or
+            (Get-FileHash -LiteralPath $rtkExe -Algorithm SHA256).Hash -ne
+            (Get-FileHash -LiteralPath $exe.FullName -Algorithm SHA256).Hash) {
+            throw "Ya existe $rtkExe y no coincide con el binario verificado. Renómbralo como respaldo antes de reemplazarlo."
+        }
+    } else {
+        New-Item -ItemType Directory -Path $rtkDir -Force -Confirm:$false | Out-Null
+        [IO.File]::Copy($exe.FullName, $rtkExe, $false)
+    }
 
     # Conserva el tipo del valor y las referencias como %SystemRoot%.
     $environmentKey = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey(
@@ -74,5 +98,10 @@ try {
         $environmentKey.Dispose()
     }
 } finally {
-    Remove-Item -LiteralPath $rtkTemp -Recurse -Force
+    $tempResuelto = (Resolve-Path -LiteralPath $rtkTemp).ProviderPath
+    if ($tempResuelto -eq $rtkTemp -and
+        [IO.Path]::GetDirectoryName($tempResuelto) -eq $tempRoot.TrimEnd('\') -and
+        !((Get-Item -LiteralPath $tempResuelto -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+        Remove-Item -LiteralPath $tempResuelto -Recurse -Force -Confirm:$false
+    }
 }

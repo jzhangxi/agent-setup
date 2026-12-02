@@ -43,19 +43,19 @@ Abre **PowerShell como administrador**, sitúate en la raíz del repositorio clo
 .\windows\global\install-rtk.ps1
 ```
 
-El script descarga el ZIP oficial, comprueba la versión del ejecutable extraído, lo copia a `C:\Program Files\RTK\` y añade esa carpeta al `Path` del sistema si hace falta.
+El script fija RTK en `v1.3.0` y comprueba el SHA-256 del ZIP antes de extraerlo. Copia el ejecutable a `$env:ProgramFiles\RTK` y añade la carpeta al `Path` del sistema si hace falta. Usa `-WhatIf` para ver el plan sin descargar ni instalar.
 
-Si ya existe `rtk.exe` en el destino, el script se detiene. Para reemplazar esa copia, renómbrala como respaldo antes de volver a ejecutar el instalador.
+Para elegir otra versión, indica `-Version` con su etiqueta y `-Sha256` con el hash publicado para `rtk-x86_64-pc-windows-msvc.zip` en las [versiones oficiales de RTK](https://github.com/rtk-ai/rtk/releases).
 
-**Lo que observamos.** La primera ejecución sin permisos de administrador falló al crear la carpeta de RTK.
+Si el ejecutable existente coincide con el extraído del ZIP verificado, el instalador lo conserva y completa el `Path` si falta. Si difiere, renómbralo como respaldo antes de volver a ejecutar el instalador.
 
 ### Hook de Claude Code
 
 Con RTK v0.37.2 o posterior, abre **PowerShell normal** y registra el hook de Claude Code. Confirma el cambio en sus ajustes si el instalador lo pide.
 
 ```powershell
-& 'C:\Program Files\RTK\rtk.exe' --version
-& 'C:\Program Files\RTK\rtk.exe' init -g
+& "$env:ProgramFiles\RTK\rtk.exe" --version
+& "$env:ProgramFiles\RTK\rtk.exe" init -g
 ```
 
 Abre una sesión nueva de Claude Code en un repositorio Git. Pide que ejecute `git status --short --branch` y comprueba la reescritura en la actividad y el resultado. Puedes consultar `rtk gain` en PowerShell para ver si registró la ejecución. Esta prueba con Claude Code en Windows queda pendiente.
@@ -65,7 +65,7 @@ Abre una sesión nueva de Claude Code en un repositorio Git. Pide que ejecute `g
 En **PowerShell normal**, registra el hook global de Codex.
 
 ```powershell
-& 'C:\Program Files\RTK\rtk.exe' init -g --codex
+& "$env:ProgramFiles\RTK\rtk.exe" init -g --codex
 ```
 
 ### Habilita el hook para Codex Desktop
@@ -211,7 +211,7 @@ Comprueba el plugin en `/plugin`. Abre una sesión nueva y comprueba la activaci
 En **PowerShell normal**, instala las skills y el hook `SessionStart` de Codex.
 
 ```powershell
-npx -y github:JuliusBrussee/caveman -- --only codex
+npx.cmd -y github:JuliusBrussee/caveman -- --only codex
 ```
 
 Si usas npm 12 o posterior y el comando devuelve `EALLOWGIT`, usa `npx.cmd --allow-git=root -y github:JuliusBrussee/caveman -- --only codex`. [Compatibilidad del instalador con npm](https://github.com/JuliusBrussee/caveman/blob/main/INSTALL.md#commands-by-agent).

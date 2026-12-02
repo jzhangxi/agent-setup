@@ -1,9 +1,10 @@
-## Code exploration
+## Exploración de código
 
-- Choose the lowest-cost tool sufficient for the task. Use native search and RTK for simple file and text lookups where allowed by the active Serena context.
-- If Serena is configured, verify the active project and follow its native instructions for semantic navigation, symbol references, targeted code reading, editing, and localized refactoring.
-- If GitNexus is configured, use its relevant standard skill for architecture, execution flows, dependency tracing, and structural change impact. Bind the correct repository or checkout, limit graph results, and check freshness.
-- Use GitNexus impact analysis before significant cross-module changes; do not run it for every trivial edit. Use Serena for precise symbol inspection and edits when appropriate.
-- Avoid duplicate queries and unnecessary full-file reads. Combine tools only when each adds evidence. Verify relevant source code and tests; graph results are not proof of runtime behavior.
-- GitNexus indexes are normally maintained by an external `gitnexus analyze --watch` process. Never trigger a manual reindex while watch is running. If the index is stale and needed, check whether watch is active and allow its refresh to finish. Use `gitnexus analyze --index-only` only when watch is confirmed stopped and a refresh is necessary. If watch status cannot be established, ask the user or fall back to source inspection rather than starting a competing rebuild. Serena normally updates its LSP index automatically. Use native tools as a fallback if the integration is unavailable or incomplete, respecting the active client instructions.
-- Keep project instructions and onboarding memories concise; do not duplicate them or generate broad documentation without a reason.
+- Elige la herramienta de menor coste que resuelva la tarea. Usa la búsqueda nativa y RTK para localizar archivos y texto cuando lo permita el contexto activo de Serena.
+- Si Serena está configurado, verifica el proyecto activo y sigue sus instrucciones nativas para navegar por símbolos y referencias, leer fragmentos de código, editar y refactorizar cambios localizados.
+- Si GitNexus está configurado, usa la skill estándar pertinente para explorar la arquitectura, seguir flujos y dependencias, o evaluar cambios estructurales. Selecciona el checkout correcto, limita los resultados del grafo y comprueba la vigencia del índice.
+- Usa el análisis de impacto de GitNexus antes de cambios importantes que afecten a varios módulos. Usa Serena para inspeccionar y editar símbolos con precisión.
+- Evita consultas duplicadas y lecturas completas innecesarias. Combina herramientas cuando cada una aporte evidencia. Contrasta los resultados del grafo con el código fuente y las pruebas pertinentes para comprobar el comportamiento en ejecución.
+- La regla local sobre `watch` prevalece sobre cualquier skill, aviso o ejemplo de GitNexus que indique ejecutar `analyze`. Nunca reindexes manualmente mientras `gitnexus analyze --watch` esté activo. Si necesitas un índice al día y el watcher está activo, deja que termine su actualización. Con permisos de escritura, usa `gitnexus analyze --index-only` solo si hace falta actualizar y has confirmado que el watcher está detenido. En solo lectura o si desconoces el estado del watcher, consulta el índice existente o el código fuente.
+- Serena suele actualizar su índice LSP automáticamente. Si una integración falta o resulta insuficiente, usa las herramientas nativas según las instrucciones del cliente activo.
+- Mantén concisas las instrucciones del proyecto y las memorias de onboarding. Evita duplicarlas o generar documentación extensa sin un motivo.

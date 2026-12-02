@@ -10,6 +10,10 @@ node --version
 npx.cmd --version
 ```
 
+- El menú de `agent-setup` requiere Node.js 22.20 o posterior. [Ejecutar con un comando](../../README.md#ejecutar-con-un-comando).
+- `skills@1.9.1`, la versión que usa el script por proyecto, requiere Node.js 22.20.0 o posterior. [Manifiesto de skills 1.9.1](https://github.com/vercel-labs/skills/blob/v1.9.1/package.json).
+- GitNexus admite Node.js 22.18 o posterior dentro de la rama 22.x, o Node.js 24.11 o posterior. [Guía de GitNexus](../por-proyecto/general/exploracion-codigo/gitnexus.md).
+
 ## Claude Code
 
 En **PowerShell normal**, instala Claude Code con WinGet y abre una terminal nueva para comprobar la versión. [Instalación oficial de Claude Code](https://code.claude.com/docs/en/overview).
